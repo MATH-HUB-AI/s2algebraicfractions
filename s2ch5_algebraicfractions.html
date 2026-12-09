@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>代數分式與公式 · 錯誤急診室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Fredoka',-apple-system,BlinkMacSystemFont,"PingFang TC","PingFang HK","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#2b2d42;min-height:100vh;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow-x:hidden;-webkit-text-size-adjust:100%}
+#bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 8% 18%,#ffd6e8 0,transparent 32%),radial-gradient(circle at 92% 8%,#cdf2ff 0,transparent 32%),radial-gradient(circle at 85% 88%,#fff0b3 0,transparent 32%),radial-gradient(circle at 12% 92%,#d4ffe0 0,transparent 32%),#fbf8ff}
+.floaty{position:fixed;z-index:-1;font-size:44px;opacity:.13;animation:drift 18s linear infinite;pointer-events:none;font-family:serif;font-style:italic;font-weight:700}
+@keyframes drift{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-40px) rotate(20deg)}100%{transform:translateY(0) rotate(0)}}
+header{background:linear-gradient(120deg,#ff5c8a,#ff9f1c 25%,#ffd23f 45%,#2ec4b6 65%,#3a86ff 82%,#8338ec);background-size:220% 220%;animation:hue 14s ease infinite;color:#fff;padding:14px 18px 16px;border-radius:0 0 30px 30px;box-shadow:0 8px 24px rgba(131,56,236,.25);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@keyframes hue{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.logo{font-size:2.4rem;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+.htitle h1{margin:0;font-size:1.55rem;text-shadow:0 2px 0 rgba(0,0,0,.18);letter-spacing:.5px}
+.htitle p{margin:2px 0 0;font-size:.95rem;opacity:.95}
+.hbtns{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hb{background:rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:700;padding:8px 14px;border-radius:999px;font-size:1rem;cursor:pointer;border:2px solid rgba(255,255,255,.7);min-height:42px}
+.hb.off{opacity:.5;text-decoration:line-through}
+.hb.lang{background:#fff;color:#8338ec}
+.starpill{background:#fff;color:#ff7b00;border-radius:999px;padding:8px 14px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+nav{position:sticky;top:0;z-index:50;display:flex;gap:8px;padding:10px 12px;overflow-x:auto;background:rgba(251,248,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tab{flex:0 0 auto;border:3px solid var(--c);color:var(--c);background:#fff;font:inherit;font-weight:700;font-size:1.05rem;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.2s}
+.tab.on{background:var(--c);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15);transform:translateY(-2px)}
+main{max-width:1000px;margin:0 auto;padding:8px 14px 80px}
+.card{background:#fff;border-radius:26px;padding:18px 20px;box-shadow:0 10px 28px rgba(80,60,140,.12);margin:14px 0;position:relative}
+/* math */
+.m{font-family:"Times New Roman","STIX Two Math","Cambria Math",Times,serif;white-space:nowrap;font-size:1.12em;display:inline-block;vertical-align:middle;line-height:1.25}
+.m i{font-style:italic;padding:0 .02em}
+.m .o{margin:0 .22em}
+.m .dot{margin:0 .08em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em}
+.fr>.nu{padding:0 .18em .06em;display:block}
+.fr>.de{border-top:.085em solid currentColor;padding:.06em .18em 0;display:block}
+.m sup{font-size:.62em;vertical-align:.75em;line-height:0;margin-left:.04em}
+.cx{position:relative;display:inline-block;--pc:#f03e3e;margin:0 .12em}
+.cx::after{content:'';position:absolute;left:-.08em;right:-.08em;top:52%;border-top:.11em solid var(--pc);transform:rotate(-22deg);border-radius:2px}
+.p1{--pc:#f03e3e}.p2{--pc:#1c7ed6}.p3{--pc:#0ca678}.p4{--pc:#f76707}.p5{--pc:#ae3ec9}.p0{--pc:#c92a2a}
+.cx.p0::before{content:'';position:absolute;left:-.08em;right:-.08em;top:52%;border-top:.11em solid var(--pc);transform:rotate(22deg)}
+.cx.hq{margin:0 .16em}
+.cq{position:absolute;left:50%;transform:translateX(-50%);top:-1.05em;font-size:.6em;color:var(--pc);font-weight:700;line-height:1;white-space:nowrap}
+.cq.dn{top:auto;bottom:-1.05em}
+.cq i{font-weight:700}
+.fr>.nu:has(.cq:not(.dn)){padding-top:.62em}
+.fr>.de:has(.cq.dn){padding-bottom:.62em}
+.ctag{flex:0 0 auto;margin-left:auto;background:#fff0f0;color:#e03131;border:2px solid #ffc9c9;border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:700;font-family:inherit}
+.ctag+.mini{margin-left:8px}
+.legend2{background:#fff;border-radius:18px;padding:8px 14px;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.06);border:2px solid #ffc9c9}
+.legend2 summary{font-weight:700;color:#e03131;cursor:pointer;font-size:1.02rem;padding:4px 0}
+.legend2 .lg{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.legend2 .lg>div{font-size:1.4rem;background:#fff8f8;border-radius:14px;padding:6px 14px}
+.legend2 ul{margin:0;padding-left:20px;line-height:1.8;flex:1;min-width:240px}
+.proc{text-align:center;margin-top:12px;font-size:1.15rem}
+.hl{background:#fff3a3;border-radius:4px;padding:0 2px}
+/* bars */
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pbar{flex:1 1 160px;height:16px;background:#ece6ff;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.08)}
+.pbar>div{height:100%;background:linear-gradient(90deg,#ff5c8a,#ffd23f,#2ec4b6,#3a86ff);border-radius:999px;transition:width .5s}
+.pill{background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.pill.gold{color:#ff7b00}
+.sbtn{border:none;background:#8338ec;color:#fff;font:inherit;font-weight:700;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;margin:10px 0;background:#fff;border-radius:20px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.gb{height:44px;border-radius:14px;border:3px solid var(--tc);background:#fff;color:var(--tc);font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+.gb.done{background:var(--tc);color:#fff}
+.gb.perfect{background:linear-gradient(135deg,#ffd23f,#ff9f1c);border-color:#ff9f1c;color:#fff}
+.gb.cur{outline:4px solid #2b2d42;outline-offset:2px}
+.t1{--tc:#8338ec}.t2{--tc:#3a86ff}.t3{--tc:#ff7b00}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.9rem;margin:4px 2px}
+.legend span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--tc);margin-right:5px;vertical-align:-1px}
+/* question */
+.qcard{border-top:10px solid var(--tc)}
+.qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.qno{background:var(--tc);color:#fff;border-radius:12px;padding:5px 12px;font-weight:700}
+.tag{border:2px solid var(--tc);color:var(--tc);border-radius:999px;padding:3px 10px;font-weight:600;font-size:.92rem}
+.lv{color:#ffb703;font-size:1.2rem;letter-spacing:2px;margin-left:auto}
+.task{font-size:1.25rem;font-weight:600;margin:6px 0 10px;line-height:1.9}
+.task .m,.big .m{font-size:1.45em}
+.inst{display:inline-block;border-radius:14px;padding:8px 14px;font-weight:700;margin:4px 0 10px;font-size:1.05rem}
+.inst.ph0{background:#ffe8f0;color:#d6336c;animation:glow 1.6s ease-in-out infinite}
+.inst.ph1{background:#fff4d6;color:#b86e00;animation:glow 1.6s ease-in-out infinite}
+.inst.ph2{background:#dcfce7;color:#15803d}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,92,138,.0)}50%{box-shadow:0 0 0 6px rgba(255,92,138,.15)}}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid #eee;border-left:12px solid var(--sc);border-radius:18px;padding:10px 14px;font-size:1.4rem;cursor:pointer;min-height:64px;transition:transform .15s,box-shadow .15s;position:relative}
+.step:active{transform:scale(.98)}
+.ph0 .step:hover{box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.step .sn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--sc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;font-family:inherit}
+.step .sx{overflow-x:auto;padding:4px 0}
+.step.okst{border-color:#b7f0c8;background:#f3fff6;cursor:default}
+.step.bad{border-color:#ff8fa3;background:#fff0f3;border-left-color:#ef233c;cursor:default}
+.step.bad .sx{opacity:.8}
+.step.fixed{border-color:#7ae29b;background:#e9fff0;border-left-color:#22c55e;cursor:default;animation:pop .45s}
+.step.fixed .sn{background:#22c55e}
+.step.after{opacity:.38;cursor:default}
+.mini{margin-left:auto;font-weight:800;font-size:1.2rem;border-radius:999px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-family:inherit}
+.mini.ok{background:#22c55e;color:#fff}.mini.no{background:#ef233c;color:#fff}
+.redo{font-size:.92rem;color:#888;margin:-4px 0 0 20px}
+.slot{border:4px dashed #ef233c;border-radius:18px;min-height:70px;display:flex;align-items:center;justify-content:center;color:#ef233c;font-weight:700;background:#fff7f8;transition:.2s;animation:breathe 1.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+.slot.over,.bslot.over,.fslot.over,.balance.over .beam{background:#fff4b8!important;border-color:#ffb703!important;transform:scale(1.04)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.opt{background:var(--oc);border:3px solid rgba(0,0,0,.06);border-radius:18px;padding:14px;font-size:1.3rem;text-align:center;cursor:grab;box-shadow:0 5px 0 rgba(0,0,0,.08);touch-action:none;min-height:70px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.opt:active{transform:scale(.97)}
+.opt.no{opacity:.35;filter:grayscale(1);cursor:not-allowed;text-decoration:line-through}
+.why{background:linear-gradient(135deg,#fff9db,#e7f5ff);border-radius:18px;padding:14px 16px;margin-top:14px;font-size:1.1rem;line-height:2;border:3px solid #ffe066;animation:pop .4s}
+.why b{color:#e67700}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.nbtn{border:none;font:inherit;font-weight:700;font-size:1.05rem;border-radius:16px;padding:12px 20px;cursor:pointer;background:#eee6ff;color:#5f3dc4;min-height:50px}
+.nbtn.main{background:linear-gradient(135deg,#8338ec,#3a86ff);color:#fff;box-shadow:0 4px 0 #2c3e9e}
+.nbtn.go{animation:wiggle 1.2s ease-in-out infinite}
+.nbtn:disabled{opacity:.35}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg) scale(1.04)}75%{transform:rotate(2deg) scale(1.04)}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+/* drag */
+.ghost{position:fixed;z-index:9999;pointer-events:none;transform:rotate(4deg) scale(1.08);box-shadow:0 18px 30px rgba(0,0,0,.25)!important;opacity:.96;margin:0!important}
+.lifting{opacity:.3}
+.sel{outline:4px solid #ffb703;outline-offset:2px;transform:translateY(-4px)}
+/* test */
+.segs{display:flex;gap:4px;margin:8px 0}
+.seg{flex:1;height:22px;border-radius:7px;background:#e9e4f5;cursor:pointer;border:none;padding:0;font-size:.62rem;color:#fff;font-weight:700}
+.seg.ok{background:#22c55e}.seg.ng{background:#ef476f}.seg.cur{outline:3px solid #2b2d42;outline-offset:1px}
+.tybadge{border-radius:999px;padding:4px 12px;font-weight:700;color:#fff;font-size:.92rem}
+.mcqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.mcq{border:none;font:inherit;font-size:1.3rem;border-radius:18px;padding:16px;min-height:72px;cursor:pointer;color:#2b2d42;background:var(--oc);box-shadow:0 5px 0 rgba(0,0,0,.1);display:flex;align-items:center;gap:10px;justify-content:center}
+.mcq .lt{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem}
+.mcq.right{background:#bbf7d0;box-shadow:0 5px 0 #22c55e}.mcq.wrong{background:#fecdd3;box-shadow:0 5px 0 #ef233c}
+.mcq:disabled{cursor:default}
+.res{border-radius:18px;padding:12px 16px;margin-top:14px;font-size:1.1rem;line-height:2;animation:pop .4s}
+.res.ok{background:#dcfce7;border:3px solid #86efac}.res.ng{background:#ffe4e6;border:3px solid #fda4af}
+/* keypad */
+.kp{max-width:340px;margin:12px auto 0;background:linear-gradient(135deg,#f3f0ff,#e7f5ff);padding:12px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.kpd{background:#fff;border-radius:14px;min-height:56px;font-size:1.8rem;font-weight:700;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;margin-bottom:10px;border:3px solid #d0bfff;color:#5f3dc4;font-family:"Times New Roman",serif}
+.kpk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kk{border:none;font:inherit;font-weight:700;font-size:1.35rem;border-radius:14px;height:56px;background:#fff;box-shadow:0 4px 0 #d0bfff;cursor:pointer;color:#2b2d42}
+.kk:active{transform:translateY(3px);box-shadow:0 1px 0 #d0bfff}
+.kk.go{background:#22c55e;color:#fff;box-shadow:0 4px 0 #15803d}
+.kk.clr{background:#ffe3e3;box-shadow:0 4px 0 #ffa8a8}
+/* cancel */
+.cbox{background:linear-gradient(180deg,#f8f0ff,#eef7ff);border-radius:24px;padding:16px;margin-top:12px}
+.crow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;min-height:70px;align-items:center}
+.cbar{height:8px;border-radius:99px;background:linear-gradient(90deg,#ff5c8a,#ffd23f,#2ec4b6,#3a86ff,#8338ec);margin:12px 4%}
+.chip{position:relative;min-width:64px;height:64px;padding:0 14px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.45rem;background:#fff;border:4px solid var(--cc);box-shadow:0 5px 0 var(--cc);cursor:grab;touch-action:none;transition:transform .2s,opacity .3s}
+.chip.x{box-shadow:none;cursor:default;transform:scale(.88)}
+.chip.x{opacity:.7;border-color:var(--pc)}
+.chip.x::after{content:'';position:absolute;left:6px;right:6px;top:50%;border-top:5px solid var(--pc);transform:rotate(-25deg);border-radius:3px}
+.split{position:absolute;top:-14px;right:-12px;width:34px;height:34px;border-radius:50%;border:none;background:#ffd23f;font-size:1rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:bob 2s ease-in-out infinite;touch-action:manipulation}
+.chint{text-align:center;color:#7048e8;font-weight:600;margin:6px 0}
+/* build */
+.btpl{font-size:1.5rem;text-align:center;padding:16px 6px;background:linear-gradient(180deg,#fffaf0,#f0fbff);border-radius:22px;margin-top:10px;overflow-x:auto;line-height:2.3}
+.bslot{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:46px;border:3px dashed #8338ec;border-radius:12px;background:#f6f0ff;vertical-align:middle;padding:2px 6px;margin:2px;font-style:normal;cursor:pointer;transition:.2s}
+.bslot.filled{border-style:solid;background:#fff;border-color:#3a86ff}
+.bslot.bad{border-color:#ef233c;background:#ffe4e6}
+.bslot.good{border-color:#22c55e;background:#dcfce7}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;padding:12px;border-radius:20px;background:#faf7ff;border:2px dashed #d0bfff;min-height:80px}
+.tile{min-width:60px;min-height:56px;padding:6px 14px;border-radius:16px;font-size:1.3rem;background:var(--oc);display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.12);cursor:grab;touch-action:none;transition:transform .15s}
+.tile.used{visibility:hidden}
+.brow{display:flex;justify-content:center;gap:10px;margin-top:14px}
+/* subj */
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.stab{border:none;font:inherit;font-weight:700;font-size:1rem;padding:10px 16px;border-radius:16px;cursor:pointer;background:#fff;color:var(--c);box-shadow:0 4px 0 var(--c);border:2px solid var(--c)}
+.stab.on{background:var(--c);color:#fff}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.pc{width:44px;height:44px;border-radius:50%;border:3px solid #ff7b00;background:#fff;color:#ff7b00;font:inherit;font-weight:700;cursor:pointer}
+.pc.done{background:#ff7b00;color:#fff}.pc.cur{outline:3px solid #2b2d42;outline-offset:2px}
+.goal{font-size:1.2rem;font-weight:600;line-height:2}
+.hist{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:1.15rem}
+.hrow{display:flex;align-items:center;gap:10px;padding:4px 10px;background:#fafafa;border-radius:12px;animation:pop .35s}
+.hop{background:#ffe8cc;color:#d9480f;border-radius:999px;padding:2px 10px;font-size:.95rem;font-weight:700;white-space:nowrap}
+.balance{margin:14px auto 4px;max-width:640px;position:relative;padding-bottom:40px}
+.beam{display:flex;align-items:stretch;gap:0;border-radius:22px;transition:transform .5s cubic-bezier(.3,1.6,.6,1);position:relative;z-index:1}
+.pan{flex:1;background:linear-gradient(180deg,#e7f5ff,#d0ebff);border:4px solid #3a86ff;border-radius:22px;min-height:96px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;position:relative;padding:10px;overflow:hidden}
+.pan.R{background:linear-gradient(180deg,#fff0f6,#ffdeeb);border-color:#ff5c8a}
+.eqs{width:56px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:700;color:#8338ec}
+.fulcrum{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:0;height:0;border-left:34px solid transparent;border-right:34px solid transparent;border-bottom:44px solid #ffb703}
+.balance.wob .beam{animation:wob .7s}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}50%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}}
+.balance.yay .beam{animation:pop .5s}
+.opfly{position:absolute;top:6px;right:8px;background:#ffd23f;color:#2b2d42;border-radius:999px;padding:2px 12px;font-size:1.1rem;font-weight:700;animation:fly .7s ease-out}
+@keyframes fly{0%{transform:translateY(-60px) scale(1.6);opacity:0}60%{opacity:1}100%{transform:translateY(0) scale(1)}}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.opc{background:var(--oc);border-radius:18px;padding:10px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.12);cursor:grab;touch-action:none;font-size:1.35rem;text-align:center}
+.opc small{font-size:.72rem;color:#555;margin-top:2px;font-family:inherit}
+.opc .txt{font-size:1.02rem;font-weight:700}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;font-size:1.35rem}
+.fbub{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.fbox{min-width:74px;height:58px;border-radius:14px;background:#e7f5ff;border:3px solid #3a86ff;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.farr{font-size:1.6rem;color:#aaa;font-family:inherit}
+.fslot{min-width:80px;height:62px;border-radius:14px;border:3px dashed #ff5c8a;background:#fff0f6;display:flex;align-items:center;justify-content:center;padding:0 8px;cursor:pointer}
+.fslot.filled{border-style:solid;background:#fff}
+.fslot.bad{border-color:#ef233c;background:#ffe4e6}.fslot.good{border-color:#22c55e;background:#dcfce7}
+.flabel{font-weight:700;color:#666;margin-top:10px;text-align:center}
+.slist{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.sitem{display:flex;align-items:center;gap:12px;background:var(--oc);border-radius:18px;padding:10px 14px;font-size:1.35rem;box-shadow:0 4px 0 rgba(0,0,0,.1);cursor:grab;touch-action:none;min-height:64px}
+.sitem .grip{font-size:1.3rem;color:#888;font-family:inherit}
+.sitem.good{background:#dcfce7;box-shadow:0 4px 0 #22c55e}.sitem.bad{background:#ffe4e6;box-shadow:0 4px 0 #ef233c}
+.sfixed{background:#2b2d42;color:#fff;border-radius:18px;padding:12px 16px;font-size:1.35rem;display:flex;gap:10px;align-items:center}
+/* home */
+.hero{background:linear-gradient(135deg,#8338ec,#3a86ff);color:#fff;text-align:center;padding:24px 18px}
+.hero h2{margin:0 0 6px;font-size:1.6rem}
+.hero p{margin:0;opacity:.95;font-size:1.05rem;line-height:1.6}
+.go4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.gocard{border:none;font:inherit;color:#fff;border-radius:24px;padding:18px;text-align:left;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:transform .15s;min-height:120px}
+.gocard:active{transform:translateY(4px)}
+.gocard .e{font-size:2.2rem}.gocard b{display:block;font-size:1.2rem;margin:4px 0}.gocard span{font-size:.95rem;opacity:.95}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.rule{background:#fff;border-radius:22px;padding:14px 16px;border-left:10px solid var(--rc);box-shadow:0 6px 16px rgba(0,0,0,.07)}
+.rule h3{margin:0 0 8px;font-size:1.1rem;display:flex;gap:8px;align-items:center;line-height:1.6}
+.rule .ex{display:flex;flex-direction:column;gap:6px;font-size:1.15rem}
+.rule .ex div{padding:6px 10px;border-radius:12px;overflow-x:auto;display:flex;align-items:center;gap:6px}
+.rule .ex div{flex-wrap:wrap}
+.rule h3>span.tt{flex:1}
+.rule .bad{background:#fff0f3}.rule .good{background:#ebfbee}
+.foot{text-align:center;color:#999;font-size:.85rem;margin-top:24px}
+.foot button{border:none;background:none;color:#c92a2a;font:inherit;text-decoration:underline;cursor:pointer}
+#toast{pointer-events:none;opacity:0;position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);background:#2b2d42;color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;z-index:10000;transition:transform .35s cubic-bezier(.3,1.5,.6,1);max-width:92vw;text-align:center;font-size:1.05rem;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.ok{background:#22c55e}#toast.ng{background:#ef476f}
+.conf{position:fixed;width:12px;height:12px;z-index:9998;pointer-events:none;border-radius:3px}
+.summary{text-align:center;background:linear-gradient(135deg,#fff3bf,#d3f9d8)}
+.summary .big{font-size:3rem;font-weight:700;color:#ff7b00}
+@media (max-width:600px){.step,.opt,.mcq{font-size:1.15rem}.pan{font-size:1.3rem}.htitle h1{font-size:1.25rem}}
+
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header>
+  <div class="logo">🚑</div>
+  <div class="htitle" id="htitle"></div>
+  <div class="hbtns">
+    <span class="starpill" id="stars">⭐ 0</span>
+    <button class="hb" id="sfxBtn" title="Sound effects">🔊</button>
+    <button class="hb" id="musBtn" title="Music">🎵</button>
+    <button class="hb lang" id="langBtn">EN</button>
+  </div>
+</header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<div id="toast"></div>
+<script>
+// ================== DATA ==================
+const TOPIC={'5.1':{zh:'代數分式化簡',en:'Simplifying'},'5.2':{zh:'分式運算',en:'Operations'},'5.3':{zh:'公式',en:'Formulas'}};
+const FIX=[
+// ---------- 5.1 ----------
+{t:'5.1',lv:1,task:'simp',q:'{2ab}/{12a}',steps:['= {~1{2}*~2{a}*b}/{~1{12|6}*~2{a}}','= {b}/{6a}'],w:1,opts:['= {b}/{6}','= {b}/{10}','= {b}/{6a}','= 6b'],a:0,
+ why:{zh:'$a$ 同時在分子和分母出現，約去後分母不再有 $a$；而 $2÷12={1}/{6}$。答案是 ${b}/{6}$。',en:'$a$ appears in both numerator and denominator, so it cancels completely – no $a$ is left below. $2÷12={1}/{6}$, so the answer is ${b}/{6}$.'}},
+{t:'5.1',lv:1,task:'simp',q:'{16h^3k}/{20hk^2}',steps:['= {~1{16|4}*~2{h^3|h^2}*~3{k}}/{~1{20|5}*~2{h}*~3{k^2|k}}','= {4h^3}/{5k}'],w:1,opts:['= {4h^2}/{5k}','= {4h^3}/{5k^2}','= {4h^4}/{5k}','= {4h^2}/{5}'],a:0,
+ why:{zh:'$h^3÷h=h^2$（指數相減：$3-1=2$），不可以保留 $h^3$。$k÷k^2={1}/{k}$。',en:'$h^3÷h=h^2$ (subtract the indices: $3-1=2$) – you cannot keep $h^3$. Also $k÷k^2={1}/{k}$.'}},
+{t:'5.1',lv:1,task:'simp',q:'{5a^3b}/{15a^2b}',steps:['= {~1{5}*~2{a^3|a}*~3{b}}/{~1{15|3}*~2{a^2}*~3{b}}','= 3a'],w:1,opts:['= {a}/{3}','= 3a','= {a}/{10}','= {1}/{3a}'],a:0,
+ why:{zh:'$5÷15={1}/{3}$，所以「3」應該留在分母，不是分子。$a^3÷a^2=a$，$b$ 全部約去。',en:'$5÷15={1}/{3}$, so the 3 stays in the DENOMINATOR, not the numerator. $a^3÷a^2=a$ and $b$ cancels.'}},
+{t:'5.1',lv:2,task:'simp',q:'{mn(n+2)}/{m(n+2)^4}',steps:['= {~1{m}n~2{(n+2)}}/{~1{m}~2{(n+2)^4|(n+2)^3}}','= {n}/{(n+2)^4}'],w:1,opts:['= {n}/{(n+2)^3}','= n(n+2)^3','= {n}/{(n+2)^4}','= {n}/{(n+2)^5}'],a:0,
+ why:{zh:'分子的一個 $(n+2)$ 約去分母的一個 $(n+2)$，分母由 $(n+2)^4$ 變成 $(n+2)^3$（$4-1=3$）。',en:'One $(n+2)$ on top cancels one $(n+2)$ below, so $(n+2)^4$ becomes $(n+2)^3$ ($4-1=3$).'}},
+{t:'5.1',lv:2,task:'simp',q:'{(y-3)(6-x)^3}/{(6-x)^5}',steps:['= (y-3)(6-x)^2'],w:0,opts:['= {y-3}/{(6-x)^2}','= (y-3)(6-x)^2','= {y-3}/{(6-x)^8}','= {1}/{(6-x)^2}'],a:0,
+ why:{zh:'分母有 5 個 $(6-x)$，分子只有 3 個；約去後剩下的 $(6-x)^2$ 要留在「分母」。',en:'The denominator has five factors of $(6-x)$, the numerator only three. The leftover $(6-x)^2$ stays in the DENOMINATOR.'}},
+{t:'5.1',lv:1,task:'simp',q:'{10a-40b}/{10a}',steps:['= {~{10a}-40b}/{~{10a}}','= -40b'],w:0,opts:['= {10(a-4b)}/{10a}','= 1-40b','= {a-40b}/{a}','= {-40b}/{10a}'],a:0,
+ why:{zh:'$10a$ 只是分子的一個「項」，不是「因式」，不能直接約。先因式分解：$10a-40b=10(a-4b)$，答案是 ${a-4b}/{a}$。',en:'$10a$ is only a TERM of the numerator, not a FACTOR, so it cannot be cancelled. Factorise first: $10a-40b=10(a-4b)$. Answer: ${a-4b}/{a}$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{8x+2y}/{4x^2+xy}',steps:['= {8+2y}/{4x+y}'],w:0,opts:['= {2(4x+y)}/{x(4x+y)}','= {2(4x+y)}/{x^2(4+y)}','= {8+2y}/{4x+y}','= {2(4x+y)}/{4x(x+y)}'],a:0,
+ why:{zh:'不可以從個別的項中把 $x$ 刪去。先分解：$8x+2y=2(4x+y)$，$4x^2+xy=x(4x+y)$，答案是 ${2}/{x}$。',en:'You cannot delete $x$ from separate terms. Factorise: $8x+2y=2(4x+y)$ and $4x^2+xy=x(4x+y)$. Answer: ${2}/{x}$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{28x(x-1)}/{21(x-1)^2}',steps:['= {~1{28|4}x~2{(x-1)}}/{~1{21|3}~2{(x-1)^2|(x-1)}}','= {4x}/{3}'],w:1,opts:['= {4x}/{3(x-1)}','= {4x}/{3}','= {4x(x-1)}/{3}','= {4}/{3(x-1)}'],a:0,
+ why:{zh:'分子只有「一個」$(x-1)$，所以只能約去一個；分母還剩一個 $(x-1)$。',en:'The numerator has only ONE $(x-1)$, so only one can cancel – one $(x-1)$ is left in the denominator.'}},
+{t:'5.1',lv:1,task:'simp',q:'{h+4}/{6h+24}',steps:['= {h+4}/{6(h+4)}','= {~1{(h+4)|1}}/{6~1{(h+4)}}','= 6'],w:2,opts:['= {1}/{6}','= 6','= 0','= {1}/{h+4}'],a:0,
+ why:{zh:'$(h+4)$ 全部約去後，分子剩下 1（不是 0！）；6 仍在分母，答案是 ${1}/{6}$。',en:'After $(h+4)$ cancels, the numerator is 1 (not 0!) and the 6 is still in the denominator: ${1}/{6}$.'}},
+{t:'5.1',lv:3,task:'simp',q:'{15a-6}/{10-25a}',steps:['= {3(5a-2)}/{5(2-5a)}','= {3~1{(5a-2)}}/{5~1{(5a-2)}}','= {3}/{5}'],w:1,opts:['= {3~1{(5a-2)}}/{-5~1{(5a-2)}}','= {3~1{(5a-2)}}/{5~1{(5a+2)}}','= {-3~1{(5a-2)}}/{-5~1{(5a-2)}}','= {3~1{(5a-2)}}/{5~1{(2-5a)}}'],a:0,
+ why:{zh:'$2-5a=-(5a-2)$。把減數次序倒轉時一定要加負號，最後答案是 $-{3}/{5}$。',en:'$2-5a=-(5a-2)$. When you reverse a subtraction you MUST put in a minus sign. The answer is $-{3}/{5}$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{x^2+4x+4}/{6+3x}',steps:['= {(x+4)(x+1)}/{3(2+x)}'],w:0,opts:['= {(x+2)^2}/{3(2+x)}','= {(x+2)(x-2)}/{3(2+x)}','= {(x+4)(x+1)}/{3(2+x)}','= {(x+2)^2}/{3(x+6)}'],a:0,
+ why:{zh:'$x^2+4x+4$ 是完全平方：$(x+2)^2$。檢查：$(x+4)(x+1)=x^2+5x+4$ ✗。答案是 ${x+2}/{3}$。',en:'$x^2+4x+4$ is a perfect square: $(x+2)^2$. Check: $(x+4)(x+1)=x^2+5x+4$ ✗. Answer: ${x+2}/{3}$.'}},
+{t:'5.1',lv:3,task:'simp',q:'{1-9x^2}/{1-6x+9x^2}',steps:['= {(1-3x)^2}/{(1-3x)^2}','= 1'],w:0,opts:['= {(1+3x)(1-3x)}/{(1-3x)^2}','= {(1-3x)^2}/{(1-3x)^2}','= {(1+9x)(1-x)}/{(1-3x)^2}','= {(1+3x)(1-3x)}/{(1+3x)^2}'],a:0,
+ why:{zh:'$1-9x^2=1^2-(3x)^2$ 是「平方差」$=(1+3x)(1-3x)$；分母才是完全平方 $(1-3x)^2$。答案是 ${1+3x}/{1-3x}$。',en:'$1-9x^2=1^2-(3x)^2$ is a DIFFERENCE OF SQUARES $=(1+3x)(1-3x)$; only the denominator is the perfect square $(1-3x)^2$. Answer: ${1+3x}/{1-3x}$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{x^2-9}/{x+3}',steps:['= {~1{x^2|x}-9}/{~1{x}+3}','= {x-9}/{3}'],w:0,opts:['= {(x+3)(x-3)}/{x+3}','= {x(x-9)}/{x+3}','= {(x+9)(x-9)}/{x+3}','= {x-9}/{3}'],a:0,
+ why:{zh:'$x^2$ 和 $x$ 是不同的「項」，不能這樣約。$x^2-9=(x+3)(x-3)$，答案是 $x-3$。',en:'$x^2$ and $x$ are TERMS – you cannot cancel like that. $x^2-9=(x+3)(x-3)$, so the answer is $x-3$.'}},
+{t:'5.1',lv:3,task:'simp',q:'{a^2-ab}/{b^2-ab}',steps:['= {a(a-b)}/{b(b-a)}','= {a~1{(a-b)}}/{b~1{(b-a)}}','= {a}/{b}'],w:1,opts:['= {a~1{(a-b)}}/{-b~1{(a-b)}}','= {a~1{(a-b)}}/{b~1{(a+b)}}','= {~1{a}(a-b)}/{~1{b}(b-a)}','= {-a~1{(a-b)}}/{-b~1{(a-b)}}'],a:0,
+ why:{zh:'$(a-b)$ 與 $(b-a)$ 不相同！$b-a=-(a-b)$，所以答案有負號：$-{a}/{b}$。',en:'$(a-b)$ and $(b-a)$ are NOT the same! $b-a=-(a-b)$, so the answer has a minus sign: $-{a}/{b}$.'}},
+{t:'5.1',lv:1,task:'simp',q:'{3x+3}/{3}',steps:['= {~1{3}x+3}/{~1{3}}','= x+3'],w:0,opts:['= {~1{3}(x+1)}/{~1{3}}','= {3x+~1{3}}/{~1{3}}','= {3(x+3)}/{3}','= {~1{3x|x}+3}/{~1{3}}'],a:0,
+ why:{zh:'分母 3 要除「整個分子」：${3x+3}/{3}={3(x+1)}/{3}=x+1$。',en:'The 3 divides the WHOLE numerator: ${3x+3}/{3}={3(x+1)}/{3}=x+1$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{4x^2-12x}/{8x}',steps:['= {4x(x-3)}/{8x}','= {~1{4x}(x-3)}/{~1{8x|2}}','= {x-3}/{2x}'],w:2,opts:['= {x-3}/{2}','= {x-3}/{2x}','= {x-12}/{2}','= 2(x-3)'],a:0,
+ why:{zh:'${4x}/{8x}={1}/{2}$，$x$ 已完全約去，分母只剩 2。',en:'${4x}/{8x}={1}/{2}$ – the $x$ cancels completely, leaving only 2 below.'}},
+{t:'5.1',lv:2,task:'simp',q:'{2x^2+6x}/{x^2-9}',steps:['= {2x(x+3)}/{(x+3)(x-3)}','= {2x~1{(x+3)}}/{~1{(x+3)}(x-3)}','= {2x}/{x+3}'],w:2,opts:['= {2x}/{x-3}','= {2x}/{x+3}','= {2}/{x-3}','= {2x}/{-3}'],a:0,
+ why:{zh:'約去的是相同的 $(x+3)$，分母剩下的是 $(x-3)$。',en:'The common factor $(x+3)$ cancels; what remains below is $(x-3)$.'}},
+{t:'5.1',lv:3,task:'simp',q:'{(x-y)^2}/{y-x}',steps:['= {(x-y)^2}/{-(x-y)}','= {(x-y)~1{(x-y)}}/{-~1{(x-y)}}','= x-y'],w:2,opts:['= y-x','= x-y','= {1}/{x-y}','= -(x+y)'],a:0,
+ why:{zh:'約去一個 $(x-y)$ 後，分母剩下 $-1$，所以答案是 $-(x-y)=y-x$。',en:'After one $(x-y)$ cancels, $-1$ remains below, so the answer is $-(x-y)=y-x$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{6a-9}/{9-6a}',steps:['= {3(2a-3)}/{3(3-2a)}','= {~1{3}~2{(2a-3)}}/{~1{3}~2{(3-2a)}}','= 1'],w:1,opts:['= {~1{3}~2{(2a-3)}}/{-~1{3}~2{(2a-3)}}','= {~1{3}~2{(2a-3)}}/{~1{3}~2{(2a+3)}}','= {~2{(2a-3)}}/{~2{(3-2a)}}','= {~1{3}(2a-3)}/{~1{3}(2a-3)}'],a:0,
+ why:{zh:'$3-2a=-(2a-3)$，分子與分母互為相反數，所以結果是 $-1$。',en:'$3-2a=-(2a-3)$: numerator and denominator are opposites, so the result is $-1$.'}},
+{t:'5.1',lv:3,task:'simp',q:'{x^2+5x+6}/{x^2-4}',steps:['= {(x+1)(x+6)}/{(x+2)(x-2)}'],w:0,opts:['= {(x+2)(x+3)}/{(x+2)(x-2)}','= {(x+2)(x+3)}/{(x-2)^2}','= {(x-2)(x-3)}/{(x+2)(x-2)}','= {(x+1)(x+6)}/{(x+2)(x-2)}'],a:0,
+ why:{zh:'找兩個數：相乘得 6、相加得 5 → 2 和 3。$(x+1)(x+6)=x^2+7x+6$ ✗。答案是 ${x+3}/{x-2}$。',en:'Find two numbers with product 6 and sum 5 → 2 and 3. $(x+1)(x+6)=x^2+7x+6$ ✗. Answer: ${x+3}/{x-2}$.'}},
+// ---------- 5.1 NEW: cancellation marks ----------
+{t:'5.1',lv:2,task:'simp',q:'{18x^2y}/{24xy^3}',steps:['= {~1{18|3}~2{x^2|x}~3{y}}/{~1{24|3}~2{x}~3{y^3|y^2}}','= {3x}/{3y^2}'],w:0,opts:['= {~1{18|3}~2{x^2|x}~3{y}}/{~1{24|4}~2{x}~3{y^3|y^2}}','= {~1{18|3}~2{x^2|x}~3{y}}/{~1{24|6}~2{x}~3{y^3|y^2}}','= {~1{18|3}~2{x^2|x}~3{y}}/{~1{24|3}~2{x}~3{y^3|y^2}}','= {~1{18|3}~2{x^2|x}~3{y}}/{~1{24|4}~2{x}~3{y^3|y^3}}'],a:0,
+ why:{zh:'18 和 24 的 H.C.F. 是 6：$18÷6=3$，$24÷6=4$。看清楚每個細字是不是「除完之後」的結果。答案 ${3x}/{4y^2}$。',en:'H.C.F. of 18 and 24 is 6: $18÷6=3$, $24÷6=4$. Check every small number is what is LEFT after dividing. Answer: ${3x}/{4y^2}$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{6a^2b^3}/{9a^3b}',steps:['= {~1{6|2}~2{a^2}~3{b^3|b^2}}/{~1{9|3}~2{a^3|a}~3{b}}','= {2ab^2}/{3}'],w:1,opts:['= {2b^2}/{3a}','= {2ab^2}/{3}','= {2b^3}/{3a}','= {3b^2}/{2a}'],a:0,
+ why:{zh:'約簡記號顯示分母剩下 $a$（$a^3÷a^2=a$），所以 $a$ 要寫在「分母」。',en:'The marks show an $a$ left in the DENOMINATOR ($a^3÷a^2=a$), so $a$ goes below.'}},
+{t:'5.1',lv:1,task:'simp',q:'{x+5}/{5}',steps:['= {x+~1{5}}/{~1{5}}','= x+1'],w:0,opts:[{zh:'不能約簡：${x+5}/{5}$ 已是最簡',en:'Cannot cancel: ${x+5}/{5}$ is already simplest'},'= x','= {x}/{5}+5','= x+5'],a:0,
+ why:{zh:'5 只是分子其中一「項」，不是整個分子的因式，不能約。（${x+5}/{5}={x}/{5}+1$，不是 $x+1$。）',en:'5 is only one TERM of the numerator, not a factor of the whole numerator. (${x+5}/{5}={x}/{5}+1$, not $x+1$.)'}},
+{t:'5.1',lv:1,task:'simp',q:'{4x+8}/{4}',steps:['= {~1{4}x+8}/{~1{4}}','= x+8'],w:0,opts:['= {~1{4}(x+2)}/{~1{4}}','= {4x+~1{8|2}}/{~1{4}}','= {4(x+8)}/{4}','= {~1{4x|x}+8}/{~1{4}}'],a:0,
+ why:{zh:'先抽出公因式：$4x+8=4(x+2)$，4 才是整個分子的因式。答案 $x+2$。',en:'Factorise first: $4x+8=4(x+2)$ – now 4 is a factor of the whole numerator. Answer: $x+2$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{a^2-b^2}/{a-b}',steps:['= {~1{a^2|a}-~2{b^2|b}}/{~1{a}-~2{b}}','= a-b'],w:0,opts:['= {(a+b)~1{(a-b)}}/{~1{(a-b)}}','= {(a-b)~1{(a-b)}}/{~1{(a-b)}}','= {(a+b)~1{(a+b)}}/{~1{(a-b)}}','= {~1{a^2}-~2{b^2}}/{~1{a}-~2{b}}'],a:0,
+ why:{zh:'不能逐項約。$a^2-b^2=(a+b)(a-b)$，約去 $(a-b)$ 後答案是 $a+b$（不是 $a-b$）。',en:'You cannot cancel term by term. $a^2-b^2=(a+b)(a-b)$; cancelling $(a-b)$ gives $a+b$ (not $a-b$).'}},
+{t:'5.1',lv:2,task:'simp',q:'{12(x-2)^2}/{8(x-2)^3}',steps:['= {~1{12|3}~2{(x-2)^2}}/{~1{8|2}~2{(x-2)^3|(x-2)^2}}','= {3}/{2(x-2)^2}'],w:0,opts:['= {~1{12|3}~2{(x-2)^2}}/{~1{8|2}~2{(x-2)^3|(x-2)}}','= {~1{12|3}~2{(x-2)^2}}/{~1{8|2}~2{(x-2)^3|(x-2)^2}}','= {~1{12|3}~2{(x-2)^2|(x-2)}}/{~1{8|2}~2{(x-2)^3}}','= {~1{12|4}~2{(x-2)^2}}/{~1{8|2}~2{(x-2)^3|(x-2)}}'],a:0,
+ why:{zh:'$(x-2)^3÷(x-2)^2=(x-2)$（指數 $3-2=1$），分母只剩一個 $(x-2)$。答案 ${3}/{2(x-2)}$。',en:'$(x-2)^3÷(x-2)^2=(x-2)$ (indices $3-2=1$). Only one $(x-2)$ remains below. Answer: ${3}/{2(x-2)}$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{3x^2+6x}/{3x}',steps:['= {3x^2+~1{6x|2}}/{~1{3x}}','= 3x^2+2'],w:0,opts:['= {~1{3x}(x+2)}/{~1{3x}}','= {~1{3x^2|x}+6x}/{~1{3x}}','= {3x(x+6)}/{3x}','= {3x^2+~1{6x|2}}/{~1{3x}}'],a:0,
+ why:{zh:'$6x$ 只是一項。先抽出公因式 $3x$：$3x^2+6x=3x(x+2)$，答案 $x+2$。',en:'$6x$ is only one term. Take out $3x$ first: $3x^2+6x=3x(x+2)$. Answer: $x+2$.'}},
+{t:'5.1',lv:1,task:'simp',q:'{x}/{x+y}',steps:['= {~1{x}}/{~1{x}+y}','= {1}/{y}'],w:0,opts:[{zh:'不能約簡：${x}/{x+y}$ 已是最簡',en:'Cannot cancel: ${x}/{x+y}$ is already simplest'},'= {1}/{1+y}','= {1}/{y}','= {x}/{y}'],a:0,
+ why:{zh:'分母的 $x$ 只是 $x+y$ 中的一項，不是因式，不能約。',en:'The $x$ below is only a term of $x+y$, not a factor – it cannot be cancelled.'}},
+{t:'5.1',lv:1,task:'simp',q:'{9x^2-1}/{3x+1}',steps:['= {(3x+1)(3x-1)}/{3x+1}','= {~1{(3x+1)}(3x-1)}/{~1{(3x+1)}}','= 3x'],w:2,opts:['= 3x-1','= 3x','= 3x+1','= {3x-1}/{3x+1}'],a:0,
+ why:{zh:'只有 $(3x+1)$ 被約去，$(3x-1)$ 要原封不動保留。',en:'Only $(3x+1)$ is cancelled – $(3x-1)$ must be kept whole.'}},
+{t:'5.1',lv:3,task:'simp',q:'{2x-6}/{9-x^2}',steps:['= {2(x-3)}/{(3+x)(3-x)}','= {2~1{(x-3)}}/{(3+x)~1{(3-x)}}','= {2}/{3+x}'],w:1,opts:['= {2~1{(x-3)}}/{-(3+x)~1{(x-3)}}','= {2~1{(x-3)}}/{(3+x)~1{(x-3)}}','= {2~1{(x-3)}}/{(3-x)~1{(x-3)}}','= {2(x-3)}/{(3+x)(x+3)}'],a:0,
+ why:{zh:'$(x-3)$ 與 $(3-x)$ 不同！$3-x=-(x-3)$，約去後留下負號，答案 $-{2}/{x+3}$。',en:'$(x-3)$ and $(3-x)$ differ! $3-x=-(x-3)$, so a minus sign is left: $-{2}/{x+3}$.'}},
+{t:'5.1',lv:1,task:'simp',q:'{m^2n}/{mn^2}',steps:['= {~1{m^2|m}~2{n}}/{~1{m}~2{n^2}}','= m'],w:0,opts:['= {~1{m^2|m}~2{n}}/{~1{m}~2{n^2|n}}','= {~1{m^2|m}~2{n}}/{~1{m}~2{n^2}}','= {~1{m^2}~2{n}}/{~1{m}~2{n^2|n}}','= {~1{m^2|m}~2{n|n}}/{~1{m}~2{n^2}}'],a:0,
+ why:{zh:'$n^2÷n=n$，所以分母的 $n^2$ 旁要寫細字 $n$。答案 ${m}/{n}$。',en:'$n^2÷n=n$, so write a small $n$ beside the $n^2$ below. Answer: ${m}/{n}$.'}},
+{t:'5.1',lv:1,task:'simp',q:'{14xy}/{35y}',steps:['= {~1{14|2}x~2{y}}/{~1{35|7}~2{y}}','= {2x}/{7}'],w:0,opts:['= {~1{14|2}x~2{y}}/{~1{35|5}~2{y}}','= {~1{14|7}x~2{y}}/{~1{35|5}~2{y}}','= {~1{14|2}x~2{y}}/{~1{35|7}~2{y}}','= {~1{14|2}x~2{y}}/{~1{35|5}y}'],a:0,
+ why:{zh:'H.C.F. 是 7：$14÷7=2$，$35÷7=5$。分子分母要除以「同一個」數。答案 ${2x}/{5}$。',en:'H.C.F. is 7: $14÷7=2$, $35÷7=5$. Divide top and bottom by the SAME number. Answer: ${2x}/{5}$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{(a+b)^2}/{a^2+b^2}',steps:['= {~1{(a+b)^2}}/{~1{a^2+b^2}}','= 1'],w:0,opts:[{zh:'不能約簡：已是最簡',en:'Cannot cancel: already simplest'},'= {~1{a^2}+2ab+~2{b^2}}/{~1{a^2}+~2{b^2}}','= {a+b}/{1}','= 2ab'],a:0,
+ why:{zh:'$(a+b)^2=a^2+2ab+b^2≠a^2+b^2$。分子分母沒有公因式，所以不能約。',en:'$(a+b)^2=a^2+2ab+b^2≠a^2+b^2$. There is no common factor, so nothing cancels.'}},
+{t:'5.1',lv:2,task:'simp',q:'{3a-3b}/{6b-6a}',steps:['= {~1{3}~2{(a-b)}}/{~1{6|2}~2{(b-a)}}','= {1}/{2}'],w:0,opts:['= {~1{3}~2{(a-b)}}/{-~1{6|2}~2{(a-b)}}','= {~1{3}~2{(a-b)}}/{~1{6|2}~2{(b-a)}}','= {~1{3}~2{(a-b)}}/{~1{6|3}~2{(a-b)}}','= {~1{3|2}~2{(a-b)}}/{-~1{6}~2{(a-b)}}'],a:0,
+ why:{zh:'$6b-6a=-6(a-b)$。先把 $(b-a)$ 寫成 $-(a-b)$ 才可約。答案 $-{1}/{2}$。',en:'$6b-6a=-6(a-b)$. Rewrite $(b-a)$ as $-(a-b)$ before cancelling. Answer: $-{1}/{2}$.'}},
+{t:'5.1',lv:3,task:'simp',q:'{x^2+3x}/{x^2+5x+6}',steps:['= {~1{x^2}+3x}/{~1{x^2}+5x+6}','= {3x}/{5x+6}'],w:0,opts:['= {x(x+3)}/{(x+2)(x+3)}','= {x(x+3)}/{(x+1)(x+6)}','= {x(x+3)}/{(x+2)(x-3)}','= {~1{x^2}+3x}/{~1{x^2}+5x+6}'],a:0,
+ why:{zh:'$x^2$ 是「項」不是因式。先分解：$x(x+3)$ 與 $(x+2)(x+3)$，約去 $(x+3)$ 得 ${x}/{x+2}$。',en:'$x^2$ is a term, not a factor. Factorise: $x(x+3)$ and $(x+2)(x+3)$; cancel $(x+3)$ to get ${x}/{x+2}$.'}},
+{t:'5.1',lv:2,task:'simp',q:'{8p^3q}/{12pq^2}',steps:['= {~1{8|2}~2{p^3|p^2}~3{q}}/{~1{12|3}~2{p}~3{q^2|q}}','= {2p^2q}/{3}'],w:1,opts:['= {2p^2}/{3q}','= {2p^2q}/{3}','= {2p^2}/{3q^2}','= {3p^2}/{2q}'],a:0,
+ why:{zh:'細字 $q$ 寫在分母，表示 $q$ 留在「分母」。答案 ${2p^2}/{3q}$。',en:'The small $q$ is written in the denominator, so $q$ stays BELOW. Answer: ${2p^2}/{3q}$.'}},
+// ---------- 5.2 × ÷ ----------
+{t:'5.2',lv:1,task:'simp',q:'{5}/{6x}×{2x}/{y}',steps:['= {5+2x}/{6x+y}'],w:0,opts:['= {5×2x}/{6x×y}','= {5×y}/{6x×2x}','= {5+2x}/{6xy}','= {5×6x}/{2x×y}'],a:0,
+ why:{zh:'分式相乘：分子乘分子、分母乘分母，不是相加。答案是 ${5}/{3y}$。',en:'Multiplying fractions: top × top, bottom × bottom – never add. Answer: ${5}/{3y}$.'}},
+{t:'5.2',lv:1,task:'simp',q:'{3n^2}/{10m}÷{9}/{5mn}',steps:['= {3n^2}/{10m}×{9}/{5mn}','= {27n^2}/{50m^2n}'],w:0,opts:['= {3n^2}/{10m}×{5mn}/{9}','= {10m}/{3n^2}×{9}/{5mn}','= {3n^2}/{10m}÷{5mn}/{9}','= {3n^2}/{10m}×{9}/{5mn}'],a:0,
+ why:{zh:'除以一個分式 = 乘以它的倒數，只倒轉「第二個」分式。答案是 ${n^3}/{6}$。',en:'Dividing by a fraction = multiplying by its reciprocal. Flip only the SECOND fraction. Answer: ${n^3}/{6}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{7h^7}/{8k^3}÷(-{h^2}/{6k})',steps:['= {7h^7}/{8k^3}×(-{6k}/{h^2})','= -{7~1{h^7|h^5}}/{~2{8|4}~3{k^3|k^2}}×{~2{6|3}~3{k}}/{~1{h^2}}','= {21h^5}/{4k^2}'],w:2,opts:['= -{21h^5}/{4k^2}','= {21h^5}/{4k^2}','= -{21h^9}/{4k^2}','= -{21h^5}/{4k^3}'],a:0,
+ why:{zh:'正 × 負 = 負，負號不能消失！$h^7÷h^2=h^5$，$k÷k^3={1}/{k^2}$。',en:'Positive × negative = negative – the minus sign cannot vanish! $h^7÷h^2=h^5$, $k÷k^3={1}/{k^2}$.'}},
+{t:'5.2',lv:1,task:'simp',q:'{4a}/{b}×{3b}/{10a^3}',steps:['= {~1{4|2}~2{a}}/{~3{b}}×{3~3{b}}/{~1{10|5}~2{a^3|a^2}}','= {6}/{5a^3}'],w:1,opts:['= {6}/{5a^2}','= {6}/{5a^3}','= {6a^2}/{5}','= {6}/{5a}'],a:0,
+ why:{zh:'${a}/{a^3}={1}/{a^2}$（指數 $3-1=2$）。',en:'${a}/{a^3}={1}/{a^2}$ (indices: $3-1=2$).'}},
+{t:'5.2',lv:3,task:'simp',q:'{h^6}/{3h+3}×{(h+1)^2}/{4h^3}',steps:['= {h^6}/{3(h+1)}×{(h+1)^2}/{4h^3}','= {~1{h^6|h^2}}/{3~2{(h+1)}}×{~2{(h+1)^2|(h+1)}}/{4~1{h^3}}','= {h^2(h+1)}/{12}'],w:1,opts:['= {~1{h^6|h^3}}/{3~2{(h+1)}}×{~2{(h+1)^2|(h+1)}}/{4~1{h^3}}','= {~1{h^6|h^2}}/{3~2{(h+1)}}×{~2{(h+1)^2|(h+1)}}/{4~1{h^3}}','= {~1{h^6|h^3}}/{3~2{(h+1)}}×{~2{(h+1)^2}}/{4~1{h^3}}','= {~1{h^6|h^3}}/{3(h+1)}×{(h+1)^2}/{~1{4h^3}}'],a:0,
+ why:{zh:'$h^6÷h^3=h^{6-3}=h^3$，指數是「相減」，不是相除（$6÷3=2$ ✗）。',en:'$h^6÷h^3=h^{6-3}=h^3$. Indices are SUBTRACTED, not divided ($6÷3=2$ ✗).'}},
+{t:'5.2',lv:2,task:'simp',q:'{x^2-4}/{x}÷{x+2}/{x^2}',steps:['= {(x+2)(x-2)}/{x}×{x^2}/{x+2}','= {~1{(x+2)}(x-2)}/{~2{x}}×{~2{x^2|x}}/{~1{(x+2)}}','= {x-2}/{x}'],w:2,opts:['= x(x-2)','= {x-2}/{x}','= x(x+2)','= {x(x-2)}/{x+2}'],a:0,
+ why:{zh:'${x^2}/{x}=x$，這個 $x$ 留在「分子」。答案是 $x(x-2)$。',en:'${x^2}/{x}=x$ and this $x$ stays in the NUMERATOR. Answer: $x(x-2)$.'}},
+{t:'5.2',lv:1,task:'simp',q:'{2x}/{3}÷4',steps:['= {2x}/{3}×4','= {8x}/{3}'],w:0,opts:['= {2x}/{3}×{1}/{4}','= {3}/{2x}×4','= {2x}/{3}÷{1}/{4}','= {2x}/{3}×4'],a:0,
+ why:{zh:'$4={4}/{1}$，它的倒數是 ${1}/{4}$。答案是 ${x}/{6}$。',en:'$4={4}/{1}$, whose reciprocal is ${1}/{4}$. Answer: ${x}/{6}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{2x}/{x+3}×{x+3}/{4x^2}',steps:['= {~1{2x}~2{(x+3)}}/{~2{(x+3)}~1{4x^2|2x}}','= 2x'],w:1,opts:['= {1}/{2x}','= 2x','= {x}/{2}','= {1}/{2}'],a:0,
+ why:{zh:'${2x}/{4x^2}$：$2÷4={1}/{2}$，$x÷x^2={1}/{x}$，答案是 ${1}/{2x}$。',en:'${2x}/{4x^2}$: $2÷4={1}/{2}$ and $x÷x^2={1}/{x}$. Answer: ${1}/{2x}$.'}},
+// ---------- 5.2 + − ----------
+{t:'5.2',lv:1,task:'simp',q:'{5}/{4y}+{1}/{4y}',steps:['= {6}/{8y}','= {3}/{4y}'],w:0,opts:['= {5+1}/{4y}','= {5+1}/{8y}','= {5×1}/{4y}','= {6}/{16y^2}'],a:0,
+ why:{zh:'分母相同時，只把分子相加，分母保持 $4y$（分母不相加！）。答案是 ${3}/{2y}$。',en:'Same denominator: add the numerators only and keep $4y$ (never add denominators!). Answer: ${3}/{2y}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{3a}/{a-3}-{a}/{a-3}',steps:['= {3a-a}/{a-3}','= {2a}/{a-3}','= -{2}/{3}'],w:2,opts:[{zh:'沒有這一步：${2a}/{a-3}$ 已是最簡',en:'No such step: ${2a}/{a-3}$ is already simplest'},'= {2}/{-3}','= 2a-3','= -{2a}/{3}'],a:0,
+ why:{zh:'$a-3$ 中的 $a$ 是一個「項」，不能與分子的 $a$ 約去。${2a}/{a-3}$ 已是最簡。',en:'The $a$ in $a-3$ is a TERM and cannot cancel with the $a$ on top. ${2a}/{a-3}$ is already in its simplest form.'}},
+{t:'5.2',lv:2,task:'simp',q:'{3}/{1-2m}-{6m}/{1-2m}',steps:['= {3-6m}/{1-2m}','= {-3m}/{1-2m}'],w:1,opts:['= {3(1-2m)}/{1-2m}','= {3(1-6m)}/{1-2m}','= {3(1+2m)}/{1-2m}','= {-3m}/{1-2m}'],a:0,
+ why:{zh:'$3$ 和 $-6m$ 不是同類項，不能合併成 $-3m$。抽出公因式：$3-6m=3(1-2m)$，答案是 3。',en:'$3$ and $-6m$ are unlike terms – they cannot become $-3m$. Factor out: $3-6m=3(1-2m)$. Answer: 3.'}},
+{t:'5.2',lv:1,task:'simp',q:'{1}/{2a}+{1}/{10a}',steps:['= {2}/{12a}','= {1}/{6a}'],w:0,opts:['= {5+1}/{10a}','= {1+1}/{2a+10a}','= {5+1}/{20a}','= {1+5}/{12a}'],a:0,
+ why:{zh:'分母不可以相加！先通分：最小公分母是 $10a$，${1}/{2a}={5}/{10a}$。答案是 ${3}/{5a}$。',en:'Never add denominators! Use the L.C.D. $10a$: ${1}/{2a}={5}/{10a}$. Answer: ${3}/{5a}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{5}/{12m}-{3}/{8n}',steps:['= {5-3}/{12m-8n}','= {2}/{12m-8n}'],w:0,opts:['= {10n}/{24mn}-{9m}/{24mn}','= {10m}/{24mn}-{9n}/{24mn}','= {10n}/{24mn}+{9m}/{24mn}','= {5}/{24mn}-{3}/{24mn}'],a:0,
+ why:{zh:'公分母 $24mn$：${5}/{12m}={5×2n}/{24mn}$，${3}/{8n}={3×3m}/{24mn}$。答案是 ${10n-9m}/{24mn}$。',en:'L.C.D. $24mn$: ${5}/{12m}={5×2n}/{24mn}$ and ${3}/{8n}={3×3m}/{24mn}$. Answer: ${10n-9m}/{24mn}$.'}},
+{t:'5.2',lv:1,task:'simp',q:'{1}/{4a}+{1}/{6a}',steps:['= {3}/{12a}+{2}/{12a}','= {5}/{24a}'],w:1,opts:['= {5}/{12a}','= {5}/{24a}','= {5}/{12a^2}','= {6}/{12a}'],a:0,
+ why:{zh:'通分後分母已相同，只加分子，分母仍然是 $12a$。',en:'Once the denominators are the same, add only the numerators – the denominator stays $12a$.'}},
+{t:'5.2',lv:3,task:'simp',q:'{3}/{x}-{3}/{x-2}',steps:['= {3(x-2)-3x}/{x(x-2)}','= {3x-2-3x}/{x(x-2)}','= {-2}/{x(x-2)}'],w:1,opts:['= {3x-6-3x}/{x(x-2)}','= {3x-2-3x}/{x(x-2)}','= {3x-6+3x}/{x(x-2)}','= {3x+6-3x}/{x(x-2)}'],a:0,
+ why:{zh:'展開時 3 要乘括號內「每一項」：$3(x-2)=3x-6$。答案是 ${-6}/{x(x-2)}$。',en:'The 3 multiplies EVERY term in the bracket: $3(x-2)=3x-6$. Answer: ${-6}/{x(x-2)}$.'}},
+{t:'5.2',lv:3,task:'simp',q:'{2}/{x+1}-{x-3}/{x+1}',steps:['= {2-x-3}/{x+1}','= {-x-1}/{x+1}','= -1'],w:0,opts:['= {2-x+3}/{x+1}','= {2+x-3}/{x+1}','= {2-x-3}/{x+1}','= {2-x-3}/{2x+2}'],a:0,
+ why:{zh:'減去的是「整個」分子 $(x-3)$：$-(x-3)=-x+3$。記得先加括號！答案是 ${5-x}/{x+1}$。',en:'You subtract the WHOLE numerator $(x-3)$: $-(x-3)=-x+3$. Use brackets! Answer: ${5-x}/{x+1}$.'}},
+{t:'5.2',lv:1,task:'simp',q:'{x}/{3}+{x}/{4}',steps:['= {2x}/{7}'],w:0,opts:['= {4x+3x}/{12}','= {x+x}/{3+4}','= {x+x}/{12}','= {x^2}/{12}'],a:0,
+ why:{zh:'分母不可相加。公分母 12：${4x}/{12}+{3x}/{12}={7x}/{12}$。',en:'Never add denominators. L.C.D. 12: ${4x}/{12}+{3x}/{12}={7x}/{12}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{a}/{b}-{b}/{a}',steps:['= {a-b}/{b-a}','= -1'],w:0,opts:['= {a^2-b^2}/{ab}','= {a^2-b^2}/{a+b}','= {a-b}/{ab}','= {a^2+b^2}/{ab}'],a:0,
+ why:{zh:'「分子減分子、分母減分母」是錯的。公分母是 $ab$：${a^2}/{ab}-{b^2}/{ab}={a^2-b^2}/{ab}$。',en:'"Top minus top, bottom minus bottom" is wrong. L.C.D. $ab$: ${a^2}/{ab}-{b^2}/{ab}={a^2-b^2}/{ab}$.'}},
+{t:'5.2',lv:3,task:'simp',q:'{2}/{x-3}+{1}/{3-x}',steps:['= {2}/{x-3}+{1}/{x-3}','= {3}/{x-3}'],w:0,opts:['= {2}/{x-3}-{1}/{x-3}','= {2}/{x-3}+{1}/{x-3}','= {2+1}/{(x-3)(3-x)}','= {2}/{x-3}-{1}/{3-x}'],a:0,
+ why:{zh:'${1}/{3-x}={1}/{-(x-3)}=-{1}/{x-3}$，所以「+」要變「−」。答案是 ${1}/{x-3}$。',en:'${1}/{3-x}={1}/{-(x-3)}=-{1}/{x-3}$, so "+" becomes "−". Answer: ${1}/{x-3}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{3}/{x}+{2}/{x^2}',steps:['= {3+2}/{x^2}','= {5}/{x^2}'],w:0,opts:['= {3x}/{x^2}+{2}/{x^2}','= {3}/{x^2}+{2}/{x^2}','= {3+2}/{x^3}','= {3x}/{x^3}+{2}/{x^3}'],a:0,
+ why:{zh:'把 ${3}/{x}$ 化成分母 $x^2$ 時，分子也要乘 $x$：${3x}/{x^2}$。答案是 ${3x+2}/{x^2}$。',en:'To change ${3}/{x}$ to denominator $x^2$, multiply the numerator by $x$ too: ${3x}/{x^2}$. Answer: ${3x+2}/{x^2}$.'}},
+// ---------- 5.2 NEW: cross-cancelling ----------
+{t:'5.2',lv:1,task:'simp',q:'{2}/{x}×{x^2}/{6}',steps:['= {~1{2}}/{~2{x}}×{~2{x^2|x}}/{~1{6|3}}','= 3x'],w:1,opts:['= {x}/{3}','= 3x','= {1}/{3x}','= {x^2}/{3}'],a:0,
+ why:{zh:'細字顯示分子剩 $x$、分母剩 3，答案是 ${x}/{3}$。',en:'The small marks show $x$ left on top and 3 below: ${x}/{3}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{2}/{x}+{x}/{6}',steps:['= {~1{2}}/{~2{x}}+{~2{x}}/{~1{6|3}}','= 1+{1}/{3}','= {4}/{3}'],w:0,opts:['= {12}/{6x}+{x^2}/{6x}','= {2+x}/{x+6}','= {~1{2}}/{x}+{x}/{~1{6|3}}','= {2x}/{6x}'],a:0,
+ why:{zh:'交叉約簡只可以用在「乘法」！加法要先通分：答案 ${12+x^2}/{6x}$。',en:'Cross-cancelling works ONLY for multiplication! For addition use a common denominator: ${12+x^2}/{6x}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{5}/{6a}÷{10}/{3a}',steps:['= {5}/{6a}×{3a}/{10}','= {~1{5}}/{~2{6a|2}}×{~2{3a}}/{~1{10|2}}','= {1}/{2}'],w:2,opts:['= {1}/{4}','= {1}/{2}','= 4','= {1}/{12}'],a:0,
+ why:{zh:'分母剩下兩個 2：$2×2=4$，答案 ${1}/{4}$。',en:'Two 2s are left below: $2×2=4$, so the answer is ${1}/{4}$.'}},
+{t:'5.2',lv:2,task:'simp',q:'{6}/{x}×{x+2}/{3}',steps:['= {~1{6|2}}/{~2{x}}×{~2{x}+2}/{~1{3}}','= 2(1+2)','= 6'],w:0,opts:['= {~1{6|2}}/{x}×{x+2}/{~1{3}}','= {6}/{~2{x}}×{~2{x}+2}/{3}','= {~1{6|3}}/{x}×{x+2}/{~1{3}}','= {~1{6|2}}/{~2{x}}×{~2{x}+2}/{~1{3}}'],a:0,
+ why:{zh:'$x$ 只是 $(x+2)$ 的一項，不能和分母的 $x$ 約。答案 ${2(x+2)}/{x}$。',en:'$x$ is only a term of $(x+2)$, so it cannot cancel the $x$ below. Answer: ${2(x+2)}/{x}$.'}},
+// ---------- 5.3 ----------
+{t:'5.3',lv:1,task:{zh:'已知 $y=2x+1$。若 $y=-5$，求 $x$。',en:'Given $y=2x+1$. If $y=-5$, find $x$.'},steps:['-5 = 2x+1','-5+1 = 2x','-4 = 2x','x = -2'],w:1,opts:['-5-1 = 2x','-5+1 = 2x','-5 = 2(x+1)','5-1 = 2x'],a:0,
+ why:{zh:'要消去「+1」，兩邊同時「減 1」：$-5-1=-6$，所以 $x=-3$。',en:'To remove "+1", SUBTRACT 1 from both sides: $-5-1=-6$, so $x=-3$.'}},
+{t:'5.3',lv:1,task:{zh:'把 $k$ 變成公式 $h={k}/{7}-3$ 的主項。',en:'Make $k$ the subject of $h={k}/{7}-3$.'},steps:['h-3 = {k}/{7}','k = 7(h-3)'],w:0,opts:['h+3 = {k}/{7}','h-3 = {k}/{7}','7h = k-3','{h}/{7}+3 = k'],a:0,
+ why:{zh:'要消去「−3」，兩邊同時「加 3」。答案是 $k=7(h+3)$。',en:'To remove "−3", ADD 3 to both sides. Answer: $k=7(h+3)$.'}},
+{t:'5.3',lv:2,task:{zh:'把 $r$ 變成公式 $p=1+2(q+r)$ 的主項。',en:'Make $r$ the subject of $p=1+2(q+r)$.'},steps:['p-1 = 2(q+r)','{p-1}/{2} = q+r','r = {p-1}/{2}+q'],w:2,opts:['r = {p-1}/{2}-q','r = {p-1}/{2}+q','r = {p-1-q}/{2}','r = {p+1}/{2}-q'],a:0,
+ why:{zh:'右邊是 $q+r$，要移走 $q$，兩邊同時「減 $q$」。',en:'The right side is $q+r$. To move $q$ away, SUBTRACT $q$ from both sides.'}},
+{t:'5.3',lv:1,task:{zh:'把 $b$ 變成公式 $3a=4b-1$ 的主項。',en:'Make $b$ the subject of $3a=4b-1$.'},steps:['3a-1 = 4b','b = {3a-1}/{4}'],w:0,opts:['3a+1 = 4b','3a-1 = 4b','{3a}/{4} = b-1','3a = 4(b-1)'],a:0,
+ why:{zh:'消去「−1」要兩邊「加 1」。答案是 $b={3a+1}/{4}$。',en:'To remove "−1", ADD 1 to both sides. Answer: $b={3a+1}/{4}$.'}},
+{t:'5.3',lv:2,task:{zh:'把 $n$ 變成公式 $m(6-n)=6$ 的主項。',en:'Make $n$ the subject of $m(6-n)=6$.'},steps:['6m-n = 6','6m-6 = n'],w:0,opts:['6m-mn = 6','6m-n = 6','6-mn = 6','6m+mn = 6'],a:0,
+ why:{zh:'$m$ 要乘括號內「每一項」：$m(6-n)=6m-mn$。答案是 $n={6m-6}/{m}$。',en:'$m$ multiplies EVERY term in the bracket: $m(6-n)=6m-mn$. Answer: $n={6m-6}/{m}$.'}},
+{t:'5.3',lv:3,task:{zh:'把 $x$ 變成公式 $z={x+y}/{x}$ 的主項。',en:'Make $x$ the subject of $z={x+y}/{x}$.'},steps:['xz = x+y','xz-x = y','x(z-1) = y','x = y(z-1)'],w:3,opts:['x = {y}/{z-1}','x = y(z-1)','x = {z-1}/{y}','x = {y}/{z}-1'],a:0,
+ why:{zh:'$x$ 被 $(z-1)$「乘」著，所以兩邊要「除以」$(z-1)$：$x={y}/{z-1}$。',en:'$x$ is MULTIPLIED by $(z-1)$, so DIVIDE both sides by $(z-1)$: $x={y}/{z-1}$.'}},
+{t:'5.3',lv:1,task:{zh:'把 $h$ 變成公式 $A={1}/{2}bh$ 的主項。',en:'Make $h$ the subject of $A={1}/{2}bh$.'},steps:['2A = bh','h = 2A-b'],w:1,opts:['h = {2A}/{b}','h = 2A-b','h = {A}/{2b}','h = {b}/{2A}'],a:0,
+ why:{zh:'$b$ 與 $h$ 是「相乘」，所以要兩邊「除以 $b$」，不是減 $b$。',en:'$b$ and $h$ are MULTIPLIED, so DIVIDE both sides by $b$ – not subtract $b$.'}},
+{t:'5.3',lv:2,task:{zh:'已知 $y=3x^2-1$。若 $x=-2$，求 $y$。',en:'Given $y=3x^2-1$. If $x=-2$, find $y$.'},steps:['y = 3(-2)^2-1','y = 3(-4)-1','y = -13'],w:1,opts:['y = 3(4)-1','y = 3(-4)-1','y = (-6)^2-1','y = -3(4)-1'],a:0,
+ why:{zh:'$(-2)^2=(-2)×(-2)=4$（負負得正）。答案是 $y=11$。代入負數一定要加括號！',en:'$(-2)^2=(-2)×(-2)=4$ (negative × negative = positive). Answer: $y=11$. Always use brackets for negatives!'}},
+{t:'5.3',lv:3,task:{zh:'把 $C$ 變成公式 $F={9}/{5}C+32$ 的主項。',en:'Make $C$ the subject of $F={9}/{5}C+32$.'},steps:['F-32 = {9}/{5}C','C = {9}/{5}(F-32)'],w:1,opts:['C = {5}/{9}(F-32)','C = {9}/{5}(F-32)','C = {5}/{9}F-32','C = {5}/{9}(F+32)'],a:0,
+ why:{zh:'要消去「× ${9}/{5}$」，兩邊要乘以它的倒數 ${5}/{9}$。',en:'To undo "× ${9}/{5}$", multiply both sides by its reciprocal ${5}/{9}$.'}},
+{t:'5.3',lv:1,task:{zh:'已知 $x={y}/{z-1}$。若 $y=-4$，$z=3$，求 $x$。',en:'Given $x={y}/{z-1}$. If $y=-4$ and $z=3$, find $x$.'},steps:['x = {-4}/{3-1}','x = {-4}/{2}','x = 2'],w:2,opts:['x = -2','x = 2','x = -{1}/{2}','x = -8'],a:0,
+ why:{zh:'負數 ÷ 正數 = 負數：$-4÷2=-2$。',en:'Negative ÷ positive = negative: $-4÷2=-2$.'}}
+];
+
+// ================== SELF TEST ==================
+const C=(t,sp,ic)=>({t,sp,ic});
+const TEST=[
+{ty:'mcq',q:{zh:'化簡 ${3x+6}/{3}$。',en:'Simplify ${3x+6}/{3}$.'},o:['x+2','x+6','3x+2','x+3'],a:0,ex:{zh:'${3x+6}/{3}={3(x+2)}/{3}=x+2$。分母要除整個分子。',en:'${3x+6}/{3}={3(x+2)}/{3}=x+2$. The denominator divides the whole numerator.'}},
+{ty:'cancel',q:'{12ab}/{18a}',top:[C('12',['6','2']),'a','b'],bot:[C('18',['6','3']),'a'],res:'{2b}/{3}',ex:{zh:'$12=6×2$，$18=6×3$；約去 6 和 $a$，答案是 ${2b}/{3}$。',en:'$12=6×2$, $18=6×3$; cancel 6 and $a$ to get ${2b}/{3}$.'}},
+{ty:'build',q:{zh:'因式分解 $10a-40b$。',en:'Factorise $10a-40b$.'},tpl:'10a-40b = [0]([1])',tiles:['10','a-4b','10a','a-40b','4b','40'],ans:[['10','a-4b']],ex:{zh:'H.C.F. 是 10：$10a-40b=10(a-4b)$。',en:'The H.C.F. is 10: $10a-40b=10(a-4b)$.'}},
+{ty:'num',q:{zh:'若 ${6}/{5a}+{4}/{5a}={k}/{a}$，求 $k$。',en:'If ${6}/{5a}+{4}/{5a}={k}/{a}$, find $k$.'},ans:2,ex:{zh:'${6+4}/{5a}={10}/{5a}={2}/{a}$，所以 $k=2$。',en:'${6+4}/{5a}={10}/{5a}={2}/{a}$, so $k=2$.'}},
+{ty:'cancel',q:'{16h^3k}/{20hk^2}',top:[C('16',['4','4']),'h','h','h','k'],bot:[C('20',['4','5']),'h','k','k'],res:'{4h^2}/{5k}',ex:{zh:'約去 4、一個 $h$、一個 $k$，答案是 ${4h^2}/{5k}$。',en:'Cancel 4, one $h$ and one $k$: ${4h^2}/{5k}$.'}},
+{ty:'mcq',q:{zh:'$b-a$ 等於以下哪一項？',en:'$b-a$ is equal to'},o:['-(a-b)','a-b','-(a+b)','a+b'],a:0,ex:{zh:'$-(a-b)=-a+b=b-a$。',en:'$-(a-b)=-a+b=b-a$.'}},
+{ty:'build',q:{zh:'因式分解 $x^2-9$。',en:'Factorise $x^2-9$.'},tpl:'x^2-9 = ([0])([1])',tiles:['x+3','x-3','x+9','x-9','x','3'],ans:[['x+3','x-3'],['x-3','x+3']],ex:{zh:'平方差：$x^2-3^2=(x+3)(x-3)$。',en:'Difference of squares: $x^2-3^2=(x+3)(x-3)$.'}},
+{ty:'cancel',q:'{28x(x-1)}/{21(x-1)^2}',top:[C('28',['7','4']),'x','(x-1)'],bot:[C('21',['7','3']),'(x-1)','(x-1)'],res:'{4x}/{3(x-1)}',ex:{zh:'約去 7 和一個 $(x-1)$，答案是 ${4x}/{3(x-1)}$。',en:'Cancel 7 and ONE $(x-1)$: ${4x}/{3(x-1)}$.'}},
+{ty:'num',q:{zh:'化簡 ${15a-6}/{10-25a}$。（答案是一個數，可填分數如 -3/5 或小數）',en:'Simplify ${15a-6}/{10-25a}$. (The answer is a number – enter a fraction like -3/5 or a decimal.)'},ans:-0.6,ex:{zh:'${3(5a-2)}/{-5(5a-2)}=-{3}/{5}$。',en:'${3(5a-2)}/{-5(5a-2)}=-{3}/{5}$.'}},
+{ty:'cancel',q:'{4(x-3)}/{6(3-x)}',top:[C('4',['2','2']),'(x-3)'],bot:[C('6',['2','3']),C('(3-x)',['-1','(x-3)'])],res:'-{2}/{3}',ex:{zh:'$(3-x)=-(x-3)$，用 ✂️ 拆出 $-1$ 後才可約。答案是 $-{2}/{3}$。',en:'$(3-x)=-(x-3)$: split out the $-1$ with ✂️ before cancelling. Answer: $-{2}/{3}$.'}},
+{ty:'build',q:{zh:'化簡 ${8x+2y}/{4x^2+xy}$。',en:'Simplify ${8x+2y}/{4x^2+xy}$.'},tpl:'{8x+2y}/{4x^2+xy} = {[0]([1])}/{[2]([3])} = {[4]}/{[5]}',tiles:['2','4x+y','x','4x+y','2','x','4x','x+y','2x'],ans:[['2','4x+y','x','4x+y','2','x']],ex:{zh:'先分別因式分解分子和分母，再約去 $(4x+y)$，答案是 ${2}/{x}$。',en:'Factorise top and bottom separately, then cancel $(4x+y)$: ${2}/{x}$.'}},
+{ty:'mcq',q:{zh:'${1}/{4a}$ 和 ${1}/{6a^2}$ 的最小公分母 (L.C.D.) 是',en:'The L.C.D. of ${1}/{4a}$ and ${1}/{6a^2}$ is'},o:['12a^2','24a^3','24a^2','10a^2'],a:0,ex:{zh:'4 和 6 的 L.C.M. 是 12；$a$ 和 $a^2$ 取最高次 $a^2$。',en:'L.C.M. of 4 and 6 is 12; take the highest power $a^2$.'}},
+{ty:'cancel',q:'{x^2+4x+4}/{6+3x}',top:['(x+2)','(x+2)'],bot:['3',C('(2+x)',['(x+2)'],'↺')],res:'{x+2}/{3}',ex:{zh:'$(2+x)$ 與 $(x+2)$ 相同（加法次序不影響），可以約去。',en:'$(2+x)$ is the same as $(x+2)$ (order of addition does not matter), so they cancel.'}},
+{ty:'build',q:{zh:'化簡 ${h+4}/{6h+24}$。',en:'Simplify ${h+4}/{6h+24}$.'},tpl:'{h+4}/{6h+24} = {h+4}/{[0]([1])} = {[2]}/{[3]}',tiles:['6','h+4','1','6','0','h','24'],ans:[['6','h+4','1','6']],ex:{zh:'全部約去後分子剩 1，不是 0！',en:'When everything on top cancels, 1 is left – not 0!'}},
+{ty:'num',q:{zh:'化簡 ${3}/{1-2m}-{6m}/{1-2m}$。（答案是一個數）',en:'Simplify ${3}/{1-2m}-{6m}/{1-2m}$. (The answer is a number.)'},ans:3,ex:{zh:'${3-6m}/{1-2m}={3(1-2m)}/{1-2m}=3$。',en:'${3-6m}/{1-2m}={3(1-2m)}/{1-2m}=3$.'}},
+{ty:'mcq',q:{zh:'化簡 ${(a-b)^2}/{b-a}$。',en:'Simplify ${(a-b)^2}/{b-a}$.'},o:['b-a','a-b','{1}/{a-b}','-1'],a:0,ex:{zh:'${(a-b)^2}/{-(a-b)}=-(a-b)=b-a$。',en:'${(a-b)^2}/{-(a-b)}=-(a-b)=b-a$.'}},
+{ty:'cancel',q:'{1-9x^2}/{1-6x+9x^2}',top:['(1+3x)','(1-3x)'],bot:['(1-3x)','(1-3x)'],res:'{1+3x}/{1-3x}',ex:{zh:'分子是平方差，分母是完全平方，只可約去一個 $(1-3x)$。',en:'Top: difference of squares; bottom: perfect square. Only one $(1-3x)$ cancels.'}},
+{ty:'mcq',q:{zh:'${x}/{y}÷{z}/{w}=$',en:'${x}/{y}÷{z}/{w}=$'},o:['{xw}/{yz}','{xz}/{yw}','{yz}/{xw}','{x+w}/{y+z}'],a:0,ex:{zh:'${x}/{y}×{w}/{z}={xw}/{yz}$。只倒轉第二個分式。',en:'${x}/{y}×{w}/{z}={xw}/{yz}$. Flip only the second fraction.'}},
+{ty:'cancel',q:'{4a}/{b}×{3b}/{10a^3}',top:[C('4',['2','2']),'a','3','b'],bot:['b',C('10',['2','5']),'a','a','a'],res:'{6}/{5a^2}',ex:{zh:'約去 2、$a$、$b$：${2×3}/{5a^2}={6}/{5a^2}$。',en:'Cancel 2, $a$ and $b$: ${2×3}/{5a^2}={6}/{5a^2}$.'}},
+{ty:'build',q:{zh:'化簡 ${7h^7}/{8k^3}÷(-{h^2}/{6k})$。',en:'Simplify ${7h^7}/{8k^3}÷(-{h^2}/{6k})$.'},tpl:'{7h^7}/{8k^3}÷(-{h^2}/{6k}) = {7h^7}/{8k^3}×[0] = [1]',tiles:['-{6k}/{h^2}','{6k}/{h^2}','-{h^2}/{6k}','-{21h^5}/{4k^2}','{21h^5}/{4k^2}','-{21h^9}/{4k^2}'],ans:[['-{6k}/{h^2}','-{21h^5}/{4k^2}']],ex:{zh:'乘以倒數，負號保留；$h^7÷h^2=h^5$，答案是 $-{21h^5}/{4k^2}$。',en:'Multiply by the reciprocal and keep the minus sign; $h^7÷h^2=h^5$. Answer: $-{21h^5}/{4k^2}$.'}},
+{ty:'num',q:{zh:'若 ${1}/{4a}+{1}/{6a}={5}/{ka}$，求 $k$。',en:'If ${1}/{4a}+{1}/{6a}={5}/{ka}$, find $k$.'},ans:12,ex:{zh:'${3}/{12a}+{2}/{12a}={5}/{12a}$，所以 $k=12$。',en:'${3}/{12a}+{2}/{12a}={5}/{12a}$, so $k=12$.'}},
+{ty:'build',q:{zh:'化簡 ${5}/{12m}-{3}/{8n}$。',en:'Simplify ${5}/{12m}-{3}/{8n}$.'},tpl:'{5}/{12m}-{3}/{8n} = {[0]-[1]}/{[2]}',tiles:['10n','9m','24mn','10m','9n','96mn','2'],ans:[['10n','9m','24mn']],ex:{zh:'L.C.D. 是 $24mn$：${5×2n}/{24mn}-{3×3m}/{24mn}={10n-9m}/{24mn}$。',en:'L.C.D. $24mn$: ${5×2n}/{24mn}-{3×3m}/{24mn}={10n-9m}/{24mn}$.'}},
+{ty:'mcq',q:{zh:'${2}/{x-3}+{1}/{3-x}=$',en:'${2}/{x-3}+{1}/{3-x}=$'},o:['{1}/{x-3}','{3}/{x-3}','{3}/{(x-3)(3-x)}','0'],a:0,ex:{zh:'${1}/{3-x}=-{1}/{x-3}$，所以 ${2-1}/{x-3}={1}/{x-3}$。',en:'${1}/{3-x}=-{1}/{x-3}$, so ${2-1}/{x-3}={1}/{x-3}$.'}},
+{ty:'cancel',q:'{a^2-ab}/{b^2-ab}',top:['a','(a-b)'],bot:['b',C('(b-a)',['-1','(a-b)'])],res:'-{a}/{b}',ex:{zh:'$(b-a)=-(a-b)$，拆出 $-1$ 後才可約，答案是 $-{a}/{b}$。',en:'$(b-a)=-(a-b)$: split out $-1$ first. Answer: $-{a}/{b}$.'}},
+{ty:'build',q:{zh:'化簡 ${3}/{x}-{3}/{x-2}$。',en:'Simplify ${3}/{x}-{3}/{x-2}$.'},tpl:'{3}/{x}-{3}/{x-2} = {3([0])-[1]}/{x(x-2)} = {[2]}/{x(x-2)}',tiles:['x-2','3x','-6','x','6','-2'],ans:[['x-2','3x','-6']],ex:{zh:'$3(x-2)-3x=3x-6-3x=-6$。',en:'$3(x-2)-3x=3x-6-3x=-6$.'}},
+{ty:'mcq',q:{zh:'把 $r$ 變成 $p=1+2(q+r)$ 的主項。',en:'Make $r$ the subject of $p=1+2(q+r)$.'},o:['r={p-1}/{2}-q','r={p-1}/{2}+q','r={p-1-q}/{2}','r={p+1}/{2}-q'],a:0,ex:{zh:'$p-1=2(q+r)$ → ${p-1}/{2}=q+r$ → $r={p-1}/{2}-q$。',en:'$p-1=2(q+r)$ → ${p-1}/{2}=q+r$ → $r={p-1}/{2}-q$.'}},
+{ty:'num',q:{zh:'已知 $h={k}/{7}-3$。若 $h=4$，求 $k$。',en:'Given $h={k}/{7}-3$. If $h=4$, find $k$.'},ans:49,ex:{zh:'$k=7(h+3)=7(4+3)=49$。',en:'$k=7(h+3)=7(4+3)=49$.'}},
+{ty:'build',q:{zh:'把 $b$ 變成 $3a=4b-1$ 的主項。',en:'Make $b$ the subject of $3a=4b-1$.'},tpl:'3a = 4b-1 ⇒ [0] = 4b ⇒ b = {[1]}/{[2]}',tiles:['3a+1','3a+1','4','3a-1','3','-1'],ans:[['3a+1','3a+1','4']],ex:{zh:'兩邊加 1，再兩邊除以 4：$b={3a+1}/{4}$。',en:'Add 1 to both sides, then divide both sides by 4: $b={3a+1}/{4}$.'}},
+{ty:'mcq',q:{zh:'要把 $x$ 變成 $z={x+y}/{x}$ 的主項，第一步應該是',en:'To make $x$ the subject of $z={x+y}/{x}$, the first step is to'},o:[{zh:'兩邊乘以 $x$',en:'multiply both sides by $x$'},{zh:'把分子和分母的 $x$ 約去',en:'cancel the $x$ on top and bottom'},{zh:'兩邊減 $y$',en:'subtract $y$ from both sides'},{zh:'兩邊除以 $z$',en:'divide both sides by $z$'}],a:0,ex:{zh:'先「乘走分母」：$xz=x+y$；分子 $x+y$ 中的 $x$ 是項，不能約。',en:'First clear the denominator: $xz=x+y$. The $x$ in $x+y$ is a term – it cannot cancel.'}},
+{ty:'num',q:{zh:'已知 $m(6-n)=6$。若 $m=-2$，求 $n$。',en:'Given $m(6-n)=6$. If $m=-2$, find $n$.'},ans:9,ex:{zh:'$n={6m-6}/{m}={6(-2)-6}/{-2}={-18}/{-2}=9$。',en:'$n={6m-6}/{m}={6(-2)-6}/{-2}={-18}/{-2}=9$.'}},
+{ty:'mcq',q:{zh:'以下哪一個約簡是正確的？',en:'Which cancellation is correct?'},o:['{~1{3}x}/{~1{3}y}={x}/{y}','{~1{3}+x}/{~1{3}+y}={x}/{y}','{x+~1{3}}/{~1{3}}=x+1','{~1{x}}/{~1{x}+y}={1}/{y}'],a:0,ex:{zh:'只有 $3x$ 和 $3y$ 中的 3 是整個分子、分母的因式。其餘都是約了「項」。',en:'Only in $3x$ and $3y$ is 3 a factor of the whole numerator and denominator. The others cancel TERMS.'}},
+{ty:'cancel',q:'{9x^2y}/{6xy^2}',top:[C('9',['3','3']),'x','x','y'],bot:[C('6',['3','2']),'x','y','y'],res:'{3x}/{2y}',ex:{zh:'約去 3、$x$、$y$，答案 ${3x}/{2y}$。',en:'Cancel 3, $x$ and $y$: ${3x}/{2y}$.'}},
+{ty:'mcq',q:{zh:'把 ${15a}/{20}$ 約簡，哪一個記號寫法正確？',en:'Cancelling ${15a}/{20}$: which marking is correct?'},o:['{~1{15|3}a}/{~1{20|4}}','{~1{15|3}a}/{~1{20|5}}','{~1{15|5}a}/{~1{20|4}}','{~1{15|3}a}/{~1{20|2}}'],a:0,ex:{zh:'分子分母同除以 5：$15÷5=3$，$20÷5=4$，得 ${3a}/{4}$。',en:'Divide both by 5: $15÷5=3$, $20÷5=4$, giving ${3a}/{4}$.'}},
+{ty:'cancel',q:'{15(a+b)^2}/{10(a+b)}',top:[C('15',['5','3']),'(a+b)','(a+b)'],bot:[C('10',['5','2']),'(a+b)'],res:'{3(a+b)}/{2}',ex:{zh:'只可約去「一個」$(a+b)$，分子還剩一個。',en:'Only ONE $(a+b)$ cancels; one is left on top.'}},
+{ty:'mcq',q:{zh:'約簡 ${(x-4)^3}/{(x-4)^5}$，哪一個寫法正確？',en:'Cancelling ${(x-4)^3}/{(x-4)^5}$: which is correct?'},o:['{~1{(x-4)^3}}/{~1{(x-4)^5|(x-4)^2}}','{~1{(x-4)^3|(x-4)^2}}/{~1{(x-4)^5}}','{~1{(x-4)^3}}/{~1{(x-4)^5|(x-4)^8}}','{~1{(x-4)^3}}/{~1{(x-4)^5|(x-4)^3}}'],a:0,ex:{zh:'分母較多：$5-3=2$，剩下的 $(x-4)^2$ 留在分母，答案 ${1}/{(x-4)^2}$。',en:'More below: $5-3=2$, so $(x-4)^2$ stays in the denominator: ${1}/{(x-4)^2}$.'}},
+{ty:'cancel',q:'{6x-6y}/{3y-3x}',top:[C('6',['3','2']),'(x-y)'],bot:['3',C('(y-x)',['-1','(x-y)'])],res:'-2',ex:{zh:'$(y-x)=-(x-y)$，拆出 $-1$ 後約簡，答案 $-2$。',en:'$(y-x)=-(x-y)$: split out $-1$, then cancel. Answer: $-2$.'}},
+{ty:'mcq',q:{zh:'以下哪一個分式「可以」直接約簡？',en:'Which fraction CAN be cancelled directly?'},o:['{x(x+1)}/{x(x-1)}','{x+1}/{x-1}','{x^2+1}/{x}','{x+1}/{x}'],a:0,ex:{zh:'只有 ${x(x+1)}/{x(x-1)}$ 的分子分母都有公因式 $x$。',en:'Only ${x(x+1)}/{x(x-1)}$ has the common factor $x$ on top and bottom.'}},
+{ty:'cancel',q:'{5m}/{8n}×{4n^2}/{15m^2}',top:['5','m','4','n','n'],bot:[C('8',['4','2']),'n',C('15',['5','3']),'m','m'],res:'{n}/{6m}',ex:{zh:'約去 5、4、$m$、$n$：分母剩 $2×3×m=6m$，分子剩 $n$。',en:'Cancel 5, 4, $m$, $n$: $2×3×m=6m$ below, $n$ on top.'}},
+{ty:'mcq',q:{zh:'${a}/{3}×{6}/{a^2}$ 交叉約簡，哪一個正確？',en:'Cross-cancelling ${a}/{3}×{6}/{a^2}$: which is correct?'},o:['{~1{a}}/{~2{3}}×{~2{6|2}}/{~1{a^2|a}}={2}/{a}','{~1{a}}/{~2{3}}×{~2{6|2}}/{~1{a^2|a}}=2a','{~1{a}}/{~2{3|2}}×{~2{6}}/{~1{a^2|a}}={1}/{2a}','{~1{a}}/{~2{3}}×{~2{6|3}}/{~1{a^2|a}}={3}/{a}'],a:0,ex:{zh:'$6÷3=2$ 留在分子，$a^2÷a=a$ 留在分母，答案 ${2}/{a}$。',en:'$6÷3=2$ stays on top, $a^2÷a=a$ stays below: ${2}/{a}$.'}},
+{ty:'mcq',q:{zh:'以下哪一個是「錯誤」的約簡？',en:'Which cancellation is WRONG?'},o:['{~1{x}}/{3}+{3}/{~1{x}}','{~1{x}}/{3}×{3}/{~1{x}}','{~1{2}x}/{~1{2}y}','{~1{(a+b)}}/{~1{(a+b)}c}'],a:0,ex:{zh:'「加法」不可以交叉約簡！只有乘法才可以。',en:'You can never cross-cancel in ADDITION – only in multiplication.'}}
+
+];
+
+// ================== CHANGE OF SUBJECT ==================
+const SW={zh:'⇄ 左右對調',en:'⇄ Swap sides'};
+const EXP={zh:'展開括號',en:'Expand brackets'};
+const FX={zh:'抽出公因式 $x$',en:'Factor out $x$'};
+const LAB=[
+{v:'x',st:['y = 2x+1','y-1 = 2x','{y-1}/{2} = x','x = {y-1}/{2}'],seq:['a','b','sw'],ops:[['a','-1'],['b','÷2'],['sw',SW],['c','+1'],['d','×2'],['e','-2x']],sub:{zh:'若 $y=-5$，求 $x$。',en:'If $y=-5$, find $x$.'},ans:-3},
+{v:'k',st:['h = {k}/{7}-3','h+3 = {k}/{7}','7(h+3) = k','k = 7(h+3)'],seq:['a','b','sw'],ops:[['a','+3'],['b','×7'],['sw',SW],['c','-3'],['d','÷7'],['e','×3']],sub:{zh:'若 $h=4$，求 $k$。',en:'If $h=4$, find $k$.'},ans:49},
+{v:'b',st:['3a = 4b-1','3a+1 = 4b','{3a+1}/{4} = b','b = {3a+1}/{4}'],seq:['a','b','sw'],ops:[['a','+1'],['b','÷4'],['sw',SW],['c','-1'],['d','÷3'],['e','×4']],sub:{zh:'若 $a=9$，求 $b$。',en:'If $a=9$, find $b$.'},ans:7},
+{v:'h',st:['A = {1}/{2}bh','2A = bh','{2A}/{b} = h','h = {2A}/{b}'],seq:['a','b','sw'],ops:[['a','×2'],['b','÷b'],['sw',SW],['c','÷2'],['d','-b'],['e','×b']],sub:{zh:'若 $A=12$，$b=4$，求 $h$。',en:'If $A=12$ and $b=4$, find $h$.'},ans:6},
+{v:'t',st:['v = u+at','v-u = at','{v-u}/{a} = t','t = {v-u}/{a}'],seq:['a','b','sw'],ops:[['a','-u'],['b','÷a'],['sw',SW],['c','+u'],['d','×a'],['e','÷t']],sub:{zh:'若 $v=20$，$u=5$，$a=3$，求 $t$。',en:'If $v=20$, $u=5$, $a=3$, find $t$.'},ans:5},
+{v:'r',st:['p = 1+2(q+r)','p-1 = 2(q+r)','{p-1}/{2} = q+r','{p-1}/{2}-q = r','r = {p-1}/{2}-q'],seq:['a','b','c','sw'],ops:[['a','-1'],['b','÷2'],['c','-q'],['sw',SW],['d','+1'],['e','×2'],['f','+q'],['g',EXP]],sub:{zh:'若 $p=7$，$q=6$，求 $r$。',en:'If $p=7$ and $q=6$, find $r$.'},ans:-3},
+{v:'C',st:['F = {9}/{5}C+32','F-32 = {9}/{5}C','{5}/{9}(F-32) = C','C = {5}/{9}(F-32)'],seq:['a','b','sw'],ops:[['a','-32'],['b','×{5}/{9}'],['sw',SW],['c','+32'],['d','×{9}/{5}'],['e','÷5']],sub:{zh:'若 $F=212$，求 $C$。',en:'If $F=212$, find $C$.'},ans:100},
+{v:'n',st:['m(6-n) = 6','6m-mn = 6','6m = 6+mn','6m-6 = mn','{6m-6}/{m} = n','n = {6m-6}/{m}'],seq:['g','a','b','c','sw'],ops:[['g',EXP],['a','+mn'],['b','-6'],['c','÷m'],['sw',SW],['d','÷6'],['e','-m'],['f','+6']],sub:{zh:'若 $m=-2$，求 $n$。',en:'If $m=-2$, find $n$.'},ans:9},
+{v:'x',st:['z = {x+y}/{x}','xz = x+y','xz-x = y','x(z-1) = y','x = {y}/{z-1}'],seq:['a','b','fx','c'],ops:[['a','×x'],['b','-x'],['fx',FX],['c','÷(z-1)'],['d','-y'],['e','÷z'],['f',{zh:'把 $x$ 約去',en:'Cancel the $x$'}]],sub:{zh:'若 $y=-4$，$z=3$，求 $x$。',en:'If $y=-4$ and $z=3$, find $x$.'},ans:-2},
+{v:'x',st:['y = {3x}/{x-2}','y(x-2) = 3x','xy-2y = 3x','xy = 3x+2y','xy-3x = 2y','x(y-3) = 2y','x = {2y}/{y-3}'],seq:['a','g','b','c','fx','d'],ops:[['a','×(x-2)'],['g',EXP],['b','+2y'],['c','-3x'],['fx',FX],['d','÷(y-3)'],['e','÷3'],['f','÷x']],sub:{zh:'若 $y=5$，求 $x$。',en:'If $y=5$, find $x$.'},ans:5}
+];
+const FLOW=[
+{f:'y = 2x+1',v:'x',out:'y',fwd:['×2','+1'],rev:['-1','÷2'],tiles:['-1','÷2','+1','×2'],res:'x = {y-1}/{2}'},
+{f:'h = {k}/{7}-3',v:'k',out:'h',fwd:['÷7','-3'],rev:['+3','×7'],tiles:['+3','×7','-3','÷7'],res:'k = 7(h+3)'},
+{f:'y = {x+5}/{3}',v:'x',out:'y',fwd:['+5','÷3'],rev:['×3','-5'],tiles:['×3','-5','+5','÷3','÷5'],res:'x = 3y-5'},
+{f:'v = u+at',v:'t',out:'v',fwd:['×a','+u'],rev:['-u','÷a'],tiles:['-u','÷a','+u','×a','÷t'],res:'t = {v-u}/{a}'},
+{f:'p = 1+2(q+r)',v:'r',out:'p',fwd:['+q','×2','+1'],rev:['-1','÷2','-q'],tiles:['-1','÷2','-q','+1','×2','+q'],res:'r = {p-1}/{2}-q'},
+{f:'y = 5-2x',v:'x',out:'y',fwd:['×(-2)','+5'],rev:['-5','÷(-2)'],tiles:['-5','÷(-2)','+5','×(-2)','÷2'],res:'x = {5-y}/{2}'},
+{f:'F = {9}/{5}C+32',v:'C',out:'F',fwd:['×{9}/{5}','+32'],rev:['-32','×{5}/{9}'],tiles:['-32','×{5}/{9}','+32','×{9}/{5}','÷32'],res:'C = {5}/{9}(F-32)'}
+];
+const SORT=[
+{f:'y = {2x-1}/{3}',v:'x',steps:['3y = 2x-1','3y+1 = 2x','x = {3y+1}/{2}']},
+{f:'p = 1+2(q+r)',v:'r',steps:['p-1 = 2(q+r)','{p-1}/{2} = q+r','r = {p-1}/{2}-q']},
+{f:'z = {x+y}/{x}',v:'x',steps:['xz = x+y','xz-x = y','x(z-1) = y','x = {y}/{z-1}']},
+{f:'m(6-n) = 6',v:'n',steps:['6m-mn = 6','6m = 6+mn','6m-6 = mn','n = {6m-6}/{m}']},
+{f:'y = {3x}/{x-2}',v:'x',steps:['y(x-2) = 3x','xy-2y = 3x','xy-3x = 2y','x(y-3) = 2y','x = {2y}/{y-3}']}
+];
+const RULES=[
+{ic:'✂️',c:'#f03e3e',t:{zh:'約簡記號：同色斜線 = 一對約去的公因式；細字 = 約去後剩下的',en:'Cancel marks: same-colour slashes = a pair of common factors; small writing = what is left'},good:['{~1{16|4}~2{h^3|h^2}~3{k}}/{~1{20|5}~2{h}~3{k^2|k}}','={4h^2}/{5k}']},
+{ic:'🔪',c:'#ff5c8a',t:{zh:'只約「因式」，不約「項」',en:'Cancel FACTORS, never TERMS'},bad:'{~0{x}+3}/{~0{x}}=3',good:'{3~1{x}}/{~1{x}}=3'},
+{ic:'🧩',c:'#8338ec',t:{zh:'先因式分解，後約簡',en:'Factorise first, then cancel'},good:['{10a-40b}/{10a}','={10(a-4b)}/{10a}','={a-4b}/{a}']},
+{ic:'🔄',c:'#3a86ff',t:{zh:'$b-a=-(a-b)$，倒轉要加負號',en:'$b-a=-(a-b)$ – reversing needs a minus'},bad:'{~0{(2a-3)}}/{~0{(3-2a)}}=1',good:'{~1{(2a-3)}}/{-~1{(2a-3)}}=-1'},
+{ic:'1️⃣',c:'#2ec4b6',t:{zh:'全部約去後剩 1，不是 0',en:'All cancelled → 1, not 0'},bad:'{h+4}/{6(h+4)}=6',good:'{h+4}/{6(h+4)}={1}/{6}'},
+{ic:'📏',c:'#ff9f1c',t:{zh:'同底相除，指數相減',en:'Dividing powers: subtract indices'},bad:'{h^6}/{h^3}=h^2',good:'{h^6}/{h^3}=h^3'},
+{ic:'🙃',c:'#ef476f',t:{zh:'除以分式 = 乘以倒數（只倒轉第二個）',en:'÷ fraction = × reciprocal (flip the 2nd only)'},good:'{a}/{b}÷{c}/{d}={a}/{b}×{d}/{c}'},
+{ic:'➕',c:'#06d6a0',t:{zh:'加減先通分，分母不相加',en:'Add/subtract: common denominator, never add denominators'},bad:'{x}/{3}+{x}/{4}={2x}/{7}',good:'{x}/{3}+{x}/{4}={7x}/{12}'},
+{ic:'🛡️',c:'#118ab2',t:{zh:'減號後面加括號',en:'Brackets after a minus sign'},bad:'2-(x-3)=2-x-3',good:'2-(x-3)=2-x+3'},
+{ic:'⚖️',c:'#ff7b00',t:{zh:'主項變換：兩邊做同一運算，用逆運算、倒序還原',en:'Change of subject: same operation on both sides, undo in reverse order'},good:['y=2x+1','⇒ y-1=2x','⇒ x={y-1}/{2}']},
+{ic:'🎯',c:'#9b5de5',t:{zh:'主項出現兩次 → 移到同一邊，抽公因式',en:'Subject appears twice → collect on one side, factor out'},good:'xz-x=y⇒x(z-1)=y'},
+{ic:'🔢',c:'#f15bb5',t:{zh:'代入負數一定加括號',en:'Always bracket negative numbers when substituting'},bad:'3×-2^2=-12',good:'3(-2)^2=12'}
+];
+
+// ================== CORE ==================
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let LANG='zh', TAB='home';
+const tr=x=>x==null?'':(typeof x==='string'?x:(x[LANG]!=null?x[LANG]:x.zh));
+const UI={
+ title:{zh:'代數分式與公式',en:'Algebraic Fractions & Formulas'},
+ sub:{zh:'錯誤急診室 · 中二數學 第 5 章',en:'Mistake Clinic · S2 Maths Chapter 5'},
+ tabHome:{zh:'💡 攻略',en:'💡 Key Ideas'},tabFix:{zh:'🔍 改正題',en:'🔍 Spot the Error'},tabTest:{zh:'🧩 自我測驗',en:'🧩 Self-Test'},tabSubj:{zh:'⚖️ 主項變換',en:'⚖️ Change of Subject'},
+ simp:{zh:'化簡',en:'Simplify'},q:{zh:'第',en:'Q'},all:{zh:'全部題目',en:'All questions'},
+ find:{zh:'👆 點選「第一個」出錯的步驟',en:'👆 Tap the FIRST wrong step'},
+ fixIt:{zh:'✏️ 把正確的寫法拖進紅框（或直接點選）',en:'✏️ Drag the correct version into the red box (or tap it)'},
+ perfect:{zh:'🌟 完美！一次就找到並改正！',en:'🌟 Perfect – found and fixed first time!'},done:{zh:'✅ 已改正',en:'✅ Corrected'},
+ dropHere:{zh:'把正確步驟拖到這裏',en:'Drop the correct step here'},
+ stepOK:{zh:'這一步其實是正確的，再找找！',en:'This step is actually correct – keep looking!'},
+ found:{zh:'找到了！這一步出錯 🔎',en:'Found it! This step is wrong 🔎'},
+ notQuite:{zh:'不對，再想想～',en:'Not quite – think again!'},correct:{zh:'答對了！🎉',en:'Correct! 🎉'},
+ prev:{zh:'上一題',en:'Previous'},next:{zh:'下一題',en:'Next'},why:{zh:'錯在哪裏？',en:'What went wrong?'},
+ redo:{zh:'↳ 之後的步驟要根據改正後的式子重新計算',en:'↳ Later steps must be redone from the corrected line'},
+ mcq:{zh:'多項選擇',en:'Multiple choice'},num:{zh:'填數字',en:'Number answer'},cancel:{zh:'拖拉約簡',en:'Drag to cancel'},build:{zh:'砌答案',en:'Build the answer'},
+ cancelHint:{zh:'把分子的卡拖到分母「相同」的卡上約去（或先點一張，再點另一張）。按 ✂️ 可拆開數字或抽出 −1，↺ 可調換次序。',en:'Drag a numerator card onto an IDENTICAL denominator card to cancel (or tap one, then the other). ✂️ splits a number or takes out −1; ↺ reorders.'},
+ buildHint:{zh:'把卡片拖進虛線格（或點卡片再點格子）；點已填的格子可取回。',en:'Drag cards into the dashed boxes (or tap a card, then a box). Tap a filled box to take it back.'},
+ check:{zh:'檢查',en:'Check'},
+ cancelTag:{zh:'約簡',en:'Cancel'},
+ legendT:{zh:'✂️ 約簡記號說明',en:'✂️ How to read the cancel marks'},
+ legend1:{zh:'同一顏色的斜線 = 一對互相約去的公因式（上下各一）',en:'Same-colour slashes = one pair of common factors cancelled (one on top, one below)'},
+ legend2:{zh:'細字 = 約去後剩下的部分；沒有細字 = 剩下 1',en:'Small writing = what is left after cancelling; no small writing = 1 is left'},
+ legend3:{zh:'「約簡」只可以約「因式」；「化簡」= 因式分解 ➜ 約簡 ➜ 整理答案',en:'“Cancel” works on FACTORS only; “Simplify” = factorise ➜ cancel ➜ tidy up'},
+ process:{zh:'約簡過程：',en:'Cancelling: '},reset:{zh:'重來',en:'Reset'},
+ sameRow:{zh:'要「分子」對「分母」才可以約！',en:'Cancel a numerator card with a denominator card!'},
+ notSame:{zh:'這兩個不是相同的因式 ✋',en:'These are not the same factor ✋'},
+ trySplit:{zh:'差一點！先按 ✂️ / ↺ 把它變一變',en:'Close! Use ✂️ / ↺ to rewrite it first'},
+ simplified:{zh:'約簡完成！',en:'Fully simplified!'},
+ tryAgain:{zh:'再試一次！',en:'Try again!'},answerIs:{zh:'正確答案：',en:'Correct answer: '},
+ right:{zh:'✅ 正確！',en:'✅ Correct!'},wrongA:{zh:'❌ 未答對',en:'❌ Not correct'},
+ score:{zh:'自我測驗成績',en:'Self-test score'},restart:{zh:'重新測驗',en:'Restart test'},
+ lab:{zh:'⚖️ 運算卡天秤',en:'⚖️ Operation Balance'},flow:{zh:'🔁 逆運算流程圖',en:'🔁 Inverse Machine'},sort:{zh:'🧱 步驟排序',en:'🧱 Order the Steps'},
+ goal:{zh:'🎯 目標：把 $V$ 變成主項',en:'🎯 Goal: make $V$ the subject'},
+ labHint:{zh:'把運算卡拖到天秤上 —— 天秤兩邊會同時做同一個運算（也可直接點卡）。',en:'Drag an operation card onto the balance – it is applied to BOTH sides (or just tap the card).'},
+ labWrong:{zh:'不是最好的下一步。想想：$V$ 身上「最後」做了甚麼運算？先還原它！',en:'Not the best next step. Think: what was done to $V$ LAST? Undo that first!'},
+ both:{zh:'兩邊',en:'both sides'},
+ labDone:{zh:'🎉 成功！$V$ 已經是主項。',en:'🎉 Done! $V$ is now the subject.'},
+ subQ:{zh:'🔢 代入練習：',en:'🔢 Substitution: '},
+ flowHint:{zh:'上面是「正向」：$V$ 經過這些運算變成 $O$。把逆運算卡拖進下面的格子，由 $O$ 倒退回 $V$！',en:'Top: the forward machine turns $V$ into $O$. Drag INVERSE operations into the boxes below to go from $O$ back to $V$!'},
+ fwd:{zh:'正向（建立公式）',en:'Forward (build the formula)'},rev:{zh:'逆向（還原主項）— 次序倒轉！',en:'Backward (undo) – reverse order!'},
+ sortHint:{zh:'拖動卡片，把步驟排成正確次序（由上至下）。',en:'Drag the cards to put the steps in the correct order (top to bottom).'},
+ given:{zh:'已知',en:'Given'},
+ nextP:{zh:'下一題 ▶',en:'Next ▶'},
+ resetAll:{zh:'重設所有進度',en:'Reset all progress'},
+ confirmReset:{zh:'確定要清除所有進度？',en:'Clear all progress?'},
+ heroT:{zh:'找出錯誤，學懂原理！',en:'Spot the mistakes, master the ideas!'},
+ heroP:{zh:'這一課最常見的錯誤都在這裏。先看「黃金法則」，再挑戰 70 題改正題、40 題自我測驗和主項變換實驗室。',en:'The most common mistakes of this chapter are all here. Read the golden rules, then take on 70 error-correction questions, a 40-question self-test and the change-of-subject lab.'},
+ rulesT:{zh:'✨ 12 條黃金法則',en:'✨ 12 Golden Rules'},
+ gFix:{zh:'70 題 · 找出錯步並改正',en:'70 questions · find & fix the wrong step'},
+ gTest:{zh:'40 題 · 拖卡片、選擇、填數字',en:'40 questions · drag, choose, type'},
+ gSubj:{zh:'天秤、逆運算、排序',en:'Balance, inverse machine, ordering'},
+};
+
+// ---------- Math renderer ----------
+let DE=false;
+function M(s,sf){
+ let i=0; const D0=DE; DE=false;
+ function grp(){ let out='',last='';
+  while(i<s.length){ const c=s[i];
+   if(c==='}'||c==='|') return out;
+   if(c==='{'){ i++; const a=grp(); i++;
+     if(s[i]==='/'&&s[i+1]==='{'){ i+=2; const o=DE; DE=true; const b=grp(); DE=o; i++; out+=`<span class="fr"><span class="nu">${a}</span><span class="de">${b}</span></span>`; }
+     else out+=a; last='x'; continue; }
+   if(c==='^'){ i++; let p; if(s[i]==='{'){i++;p=grp();i++;} else {p=s[i];i++;} out+=`<sup>${p}</sup>`; last='x'; continue; }
+   if(c==='~'){ let j=i+1,pc='1'; if(/[0-9]/.test(s[j])){ pc=s[j]; j++; } if(s[j]==='{'){ i=j+1; const a=grp(); let qq=''; if(s[i]==='|'){ i++; qq=grp(); } i++; out+=`<span class="cx p${pc}${qq?' hq':''}">${a}${qq?`<span class="cq${DE?' dn':''}">${qq}</span>`:''}</span>`; last='x'; continue; } }
+   if(c==='!'&&s[i+1]==='{'){ i+=2; const a=grp(); i++; out+=`<span class="hl">${a}</span>`; last='x'; continue; }
+   if(c==='['&&sf){ const j=s.indexOf(']',i); out+=sf(+s.slice(i+1,j)); i=j+1; last='x'; continue; }
+   i++;
+   if(c===' ') continue;
+   if(/[a-zA-Z]/.test(c)){ out+=`<i>${c}</i>`; last='x'; continue; }
+   if(c==='-'||c==='−'){ out+= (last===''||last==='('||last==='op')?'−':'<span class="o">−</span>'; last='op'; continue; }
+   if('+=×÷⇒≠'.includes(c)){ out+= (last===''&&(c==='×'||c==='÷'||c==='+'))?c:`<span class="o">${c}</span>`; last='op'; continue; }
+   if(c==='*'){ out+='<span class="dot">·</span>'; last='op'; continue; }
+   if(c==='('){ out+=c; last='('; continue; }
+   out+=c; last='x';
+  }
+  return out; }
+ const out=`<span class="m">${grp()}</span>`; DE=D0; return out;
+}
+const T=(x,rep)=>{ let s=tr(x); if(rep) for(const k in rep) s=s.split(k).join(rep[k]); return s.replace(/\$([^$]+)\$/g,(_,m)=>M(m)); };
+const OPT=o=>typeof o==='string'?M(o):T(o);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const SC=['#ff5c8a','#ff9f1c','#2ec4b6','#3a86ff','#8338ec'];
+const OC=['#ffe0ec','#fff1c9','#d3f9ef','#dde9ff','#efe1ff','#ffe8d6','#e3fafc','#f4fce3'];
+const CC=['#ff5c8a','#ff9f1c','#2ec4b6','#3a86ff','#8338ec','#f15bb5','#06d6a0','#118ab2'];
+
+// ---------- Audio ----------
+let AC=null,MG=null,MUS=null,SFXON=true,MUSON=false;
+function ac(){ if(!AC){ const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; AC=new A(); MG=AC.createGain(); MG.gain.value=.9; MG.connect(AC.destination); MUS=AC.createGain(); MUS.gain.value=.55; MUS.connect(AC.destination);} if(AC.state==='suspended') AC.resume(); return AC; }
+function tone(f,t0,d,type,vol,dest,f2){ const a=ac(); if(!a) return; const t=a.currentTime+t0; const o=a.createOscillator(),g=a.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.2,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(dest||MG); o.start(t); o.stop(t+d+.05); }
+function noise(t0,d,vol,fq){ const a=ac(); if(!a) return; const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=(Math.random()*2-1)*(1-i/x.length); const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=fq||3000; const g=a.createGain(); g.gain.value=vol||.15; s.connect(f); f.connect(g); g.connect(MG); s.start(a.currentTime+t0); }
+const SFX={
+ pick(){ if(!SFXON)return; tone(520,0,.09,'triangle',.18,null,900); },
+ drop(){ if(!SFXON)return; tone(300,0,.12,'sine',.25,null,620); noise(0,.06,.06,1800); },
+ tap(){ if(!SFXON)return; tone(880,0,.05,'triangle',.12); },
+ ok(){ if(!SFXON)return; [523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.25,'triangle',.18)); tone(1568,.3,.3,'sine',.06); },
+ found(){ if(!SFXON)return; tone(392,0,.12,'square',.07); tone(587,.1,.18,'triangle',.18); },
+ bad(){ if(!SFXON)return; tone(260,0,.14,'sawtooth',.07); tone(196,.13,.22,'sawtooth',.07); },
+ cancel(){ if(!SFXON)return; noise(0,.18,.12,5000); [1319,1760,2093].forEach((f,i)=>tone(f,.03+i*.05,.16,'sine',.1)); },
+ split(){ if(!SFXON)return; tone(700,0,.15,'triangle',.15,null,300); noise(0,.08,.1,2500); },
+ swoosh(){ if(!SFXON)return; noise(0,.25,.12,1200); tone(300,0,.25,'sine',.08,null,900); },
+ win(){ if(!SFXON)return; [523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.11,.28,'square',.06)); [523,659,784,1047].forEach((f,i)=>tone(f,.7,.9,'triangle',.08)); }
+};
+// background music: gentle pentatonic arpeggios
+const BG={timer:null,step:0,next:0};
+const CHORDS=[[261.63,329.63,392,523.25],[220,261.63,329.63,440],[174.61,261.63,349.23,440],[196,246.94,293.66,392]];
+const MEL=[784,659,587,659,784,880,784,659, 659,587,523,587,659,784,659,587];
+function bgTick(){ const a=AC; while(BG.next<a.currentTime+.35){ const s=BG.step,bar=Math.floor(s/8)%4,n=s%8,ch=CHORDS[bar],t=BG.next-a.currentTime;
+  const pat=[0,1,2,3,2,1,2,3]; tone(ch[pat[n]],t,.32,'triangle',.05,MUS);
+  if(n===0) tone(ch[0]/2,t,2.2,'sine',.08,MUS);
+  if(n%2===0 && (Math.floor(s/16)%2===1)) tone(MEL[(s/2)%16|0],t,.5,'sine',.035,MUS);
+  BG.step++; BG.next+=.27; } }
+function setMusic(on){ MUSON=on; const a=ac(); if(!a) return; if(on){ BG.next=a.currentTime+.1; BG.timer=setInterval(bgTick,90); } else { clearInterval(BG.timer); BG.timer=null; } }
+
+// ---------- FX ----------
+let toastT=null;
+function toast(msg,kind){ const t=$('#toast'); t.innerHTML=msg; t.className='show '+(kind||''); clearTimeout(toastT); toastT=setTimeout(()=>t.className='',2200); }
+function confetti(x,y,n){ x=x==null?innerWidth/2:x; y=y==null?innerHeight/2:y; n=n||36;
+ for(let i=0;i<n;i++){ const d=document.createElement('div'); d.className='conf'; d.style.background=CC[i%CC.length]; d.style.left=x+'px'; d.style.top=y+'px'; if(i%3===0) d.style.borderRadius='50%'; document.body.appendChild(d);
+  const ang=Math.random()*Math.PI*2, v=120+Math.random()*220, dx=Math.cos(ang)*v, dy=Math.sin(ang)*v-160;
+  d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy+300}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*600,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>d.remove(); } }
+function centerOf(el){ if(!el) return [null,null]; const r=el.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; }
+function shakeEl(el){ if(!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+// ---------- Drag system (pointer events; iPad friendly) ----------
+const DR={el:null};
+function draggable(el,o){
+ el.addEventListener('pointerdown',e=>{ if(e.button>0) return; e.preventDefault(); ac(); DR.el=el; DR.o=o; DR.sx=e.clientX; DR.sy=e.clientY; DR.moved=false; DR.over=null; });
+}
+function hit(e){ if(!DR.o.target) return null; const x=document.elementFromPoint(e.clientX,e.clientY); const t=x&&x.closest(DR.o.target); return t&&t!==DR.el?t:null; }
+window.addEventListener('pointermove',e=>{ if(!DR.el) return; const dx=e.clientX-DR.sx,dy=e.clientY-DR.sy;
+ if(!DR.moved){ if(Math.hypot(dx,dy)<7) return; DR.moved=true; const r=DR.el.getBoundingClientRect(); DR.ox=DR.sx-r.left; DR.oy=DR.sy-r.top; const g=DR.el.cloneNode(true); g.classList.add('ghost'); g.style.width=r.width+'px'; g.style.height=r.height+'px'; document.body.appendChild(g); DR.g=g; DR.el.classList.add('lifting'); SFX.pick(); }
+ DR.g.style.left=(e.clientX-DR.ox)+'px'; DR.g.style.top=(e.clientY-DR.oy)+'px';
+ if(DR.o.move) DR.o.move(e);
+ const t=hit(e); if(t!==DR.over){ DR.over&&DR.over.classList.remove('over'); DR.over=t; t&&t.classList.add('over'); }
+ e.preventDefault(); },{passive:false});
+function endDrag(e,cancelled){ if(!DR.el) return; const {el,o,moved}=DR; const t=(!cancelled&&moved)?hit(e):null;
+ DR.over&&DR.over.classList.remove('over'); DR.g&&DR.g.remove(); el.classList.remove('lifting'); DR.el=null; DR.g=null;
+ if(cancelled) return;
+ if(moved){ if(o.end) o.end(); else if(t) o.drop(t,el); else SFX.tap(); }
+ else if(o.tap) o.tap(el); }
+window.addEventListener('pointerup',e=>endDrag(e,false));
+window.addEventListener('pointercancel',e=>endDrag(e,true));
+
+// ---------- Keypad ----------
+function keypadHTML(val){ return `<div class="kp"><div class="kpd" id="kpd">${val||'&nbsp;'}</div><div class="kpk">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','C','✔'].map(k=>`<button class="kk ${k==='✔'?'go':''} ${k==='C'||k==='⌫'?'clr':''}" data-k="${k}">${k}</button>`).join('')}</div></div>`; }
+function wireKeypad(get,set,submit){ $$('.kk').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; let v=get(); if(k==='✔'){ submit(v); return; } if(k==='⌫') v=v.slice(0,-1); else if(k==='C') v=''; else if(v.length<9) v+=k; set(v); $('#kpd').innerHTML=v||'&nbsp;'; SFX.tap(); }); }
+function numVal(v){ v=(v||'').replace(/−/g,'-').trim(); if(!v) return NaN; if(v.includes('/')){ const [a,b]=v.split('/'); return Number(a)/Number(b); } return Number(v); }
+const near=(a,b)=>Math.abs(a-b)<1e-6;
+
+// ================== STATE ==================
+const KEY='mif2a_ch5_clinic_v1';
+const FS={i:0,grid:false,legend:true,rec:FIX.map(()=>({ph:0,wt:0,ot:0,okSteps:[],badOpts:[],s:0}))};
+FIX.forEach(q=>q.perm=shuffle(q.opts.map((_,k)=>k)));
+const norm=c=>typeof c==='string'?{t:c}:{t:c.t,sp:c.sp,ic:c.ic};
+function freshTest(q){ if(q.ty==='cancel') return {top:shuffle(q.top.map(norm)),bot:shuffle(q.bot.map(norm)),mist:0,done:false,ok:false,sel:null};
+ if(q.ty==='build') return {slots:q.ans[0].map(()=>null),done:false,ok:false,tries:0,sel:null,marks:null};
+ if(q.ty==='num') return {val:'',tries:0,done:false,ok:false};
+ return {done:false,ok:false,pick:null}; }
+const TS={i:0,rec:TEST.map(freshTest)};
+TEST.forEach(q=>{ if(q.ty==='mcq') q.perm=shuffle(q.o.map((_,k)=>k)); if(q.ty==='build') q.tperm=shuffle(q.tiles.map((_,k)=>k)); });
+LAB.forEach(p=>p.perm=shuffle(p.ops.map((_,k)=>k)));
+FLOW.forEach(p=>p.perm=shuffle(p.tiles.map((_,k)=>k)));
+const SB={mode:'lab',li:0,fi:0,si:0,
+ lab:LAB.map(()=>({k:0,mist:0,done:false,subDone:false,subTries:0,val:''})),
+ flow:FLOW.map(p=>({slots:p.rev.map(()=>null),done:false,tries:0,sel:null,marks:null})),
+ sort:SORT.map(p=>{ let o; do{o=shuffle(p.steps.map((_,k)=>k));}while(o.every((v,k)=>v===k)); return {order:o,done:false,tries:0,marks:null}; })};
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify({LANG,FS:FS.rec,TS:TS.rec,lab:SB.lab,flow:SB.flow,sort:SB.sort})); }catch(e){} }
+function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(!d) return; if(d.LANG) LANG=d.LANG;
+ if(d.FS&&d.FS.length===FS.rec.length) FS.rec=d.FS; if(d.TS&&d.TS.length===TS.rec.length) TS.rec=d.TS;
+ if(d.lab&&d.lab.length===SB.lab.length) SB.lab=d.lab; if(d.flow&&d.flow.length===SB.flow.length) SB.flow=d.flow; if(d.sort&&d.sort.length===SB.sort.length) SB.sort=d.sort; }catch(e){} }
+function totalStars(){ return FS.rec.reduce((a,r)=>a+r.s,0)+TS.rec.filter(r=>r.ok).length+SB.lab.filter(r=>r.done).length*2+SB.lab.filter(r=>r.subDone).length+SB.flow.filter(r=>r.done).length*2+SB.sort.filter(r=>r.done).length*2; }
+
+// ================== RENDER ==================
+function render(){
+ document.documentElement.lang=LANG==='zh'?'zh-Hant':'en';
+ document.title=tr(UI.title)+' · '+(LANG==='zh'?'錯誤急診室':'Mistake Clinic');
+ $('#htitle').innerHTML=`<h1>${tr(UI.title)}</h1><p>${tr(UI.sub)}</p>`;
+ $('#langBtn').textContent=LANG==='zh'?'EN':'中文';
+ $('#sfxBtn').classList.toggle('off',!SFXON); $('#musBtn').classList.toggle('off',!MUSON);
+ $('#stars').textContent='⭐ '+totalStars();
+ const tabs=[['home',UI.tabHome,'#ff5c8a'],['fix',UI.tabFix,'#8338ec'],['test',UI.tabTest,'#3a86ff'],['subj',UI.tabSubj,'#ff7b00']];
+ $('#tabs').innerHTML=tabs.map(([k,l,c])=>`<button class="tab ${TAB===k?'on':''}" style="--c:${c}" data-t="${k}">${tr(l)}</button>`).join('');
+ $$('.tab').forEach(b=>b.onclick=()=>{ TAB=b.dataset.t; SFX.swoosh(); render(); scrollTo({top:0,behavior:'smooth'}); });
+ ({home:renderHome,fix:renderFix,test:renderTest,subj:renderSubj})[TAB]();
+}
+
+// ---------- HOME ----------
+function renderHome(){
+ let h=`<div class="card hero"><h2>🚑 ${tr(UI.heroT)}</h2><p>${tr(UI.heroP)}</p></div>`;
+ h+=`<div class="go4">
+  <button class="gocard" style="background:linear-gradient(135deg,#8338ec,#b388ff)" data-go="fix"><div class="e">🔍</div><b>${tr(UI.tabFix).slice(2)}</b><span>${tr(UI.gFix)}</span></button>
+  <button class="gocard" style="background:linear-gradient(135deg,#3a86ff,#4cc9f0)" data-go="test"><div class="e">🧩</div><b>${tr(UI.tabTest).slice(2)}</b><span>${tr(UI.gTest)}</span></button>
+  <button class="gocard" style="background:linear-gradient(135deg,#ff7b00,#ffb703)" data-go="subj"><div class="e">⚖️</div><b>${tr(UI.tabSubj).slice(2)}</b><span>${tr(UI.gSubj)}</span></button></div>`;
+ h+=`<h2 style="margin:22px 4px 10px">${tr(UI.rulesT)}</h2><div class="rules">`+RULES.map(r=>`<div class="rule" style="--rc:${r.c}"><h3><span style="font-size:1.6rem">${r.ic}</span><span class="tt">${T(r.t)}</span></h3><div class="ex">${r.bad?`<div class="bad">❌ ${M(r.bad)}</div>`:''}<div class="good">✅ ${[].concat(r.good).map(g=>M(g)).join('')}</div></div></div>`).join('')+'</div>';
+ h+=`<div class="foot"><button id="resetAll">${tr(UI.resetAll)}</button></div>`;
+ main().innerHTML=h;
+ $$('.gocard').forEach(b=>b.onclick=()=>{ TAB=b.dataset.go; SFX.swoosh(); render(); scrollTo({top:0}); });
+ $('#resetAll').onclick=()=>{ if(confirm(tr(UI.confirmReset))){ try{localStorage.removeItem(KEY);}catch(e){} location.reload(); } };
+}
+const main=()=>$('#main');
+
+// ---------- PART 1: FIX ----------
+function renderFix(){
+ const q=FIX[FS.i], r=FS.rec[FS.i], tn=q.t[2];
+ const done=FS.rec.filter(x=>x.ph===2).length, sc=FS.rec.reduce((a,x)=>a+x.s,0);
+ let h=`<div class="topbar"><div class="pbar"><div style="width:${done/FIX.length*100}%"></div></div><span class="pill">✅ ${done}/${FIX.length}</span><span class="pill gold">⭐ ${sc}/${FIX.length*2}</span><button class="sbtn" id="gridBtn">${FS.grid?'▲':'▦'} ${tr(UI.all)}</button></div>`;
+ if(FS.grid){ h+=`<div class="legend">${['5.1','5.2','5.3'].map(t=>`<span class="t${t[2]}">${t} ${tr(TOPIC[t])}</span>`).join('')}</div><div class="grid">`+FIX.map((x,k)=>{const rr=FS.rec[k];return `<button class="gb t${x.t[2]} ${rr.ph===2?(rr.s===2?'perfect':'done'):''} ${k===FS.i?'cur':''}" data-k="${k}">${k+1}</button>`}).join('')+'</div>'; }
+ h+=legendHTML();
+ h+=`<div class="card qcard t${tn}"><div class="qhead"><span class="qno">${LANG==='zh'?`第 ${FS.i+1} 題`:`Q${FS.i+1}`}</span><span class="tag">${q.t} ${tr(TOPIC[q.t])}</span><span class="lv">${'★'.repeat(q.lv)}${'☆'.repeat(3-q.lv)}</span></div>`;
+ h+= q.task==='simp'?`<div class="task">${tr(UI.simp)}：<span class="big">${M(q.q)}</span></div>`:`<div class="task">${T(q.task)}</div>`;
+ const inst=r.ph===0?UI.find:r.ph===1?UI.fixIt:(r.s===2?UI.perfect:UI.done);
+ h+=`<div class="inst ph${r.ph}">${tr(inst)}</div><div class="steps ph${r.ph}">`;
+ q.steps.forEach((s,k)=>{ let cls='step'; const ok=r.okSteps.includes(k), bad=r.ph>0&&k===q.w;
+  if(bad) cls+=' bad'; if(r.ph===2&&k>q.w) cls+=' after'; if(ok) cls+=' okst';
+  h+=`<div class="${cls}" data-k="${k}" style="--sc:${SC[k%5]}"><span class="sn">${k+1}</span><span class="sx">${M(s)}</span>${s.includes('~')?`<span class="ctag">✂️ ${tr(UI.cancelTag)}</span>`:''}${ok?'<span class="mini ok">✓</span>':''}${bad?'<span class="mini no">✗</span>':''}</div>`;
+  if(bad){ if(r.ph===1) h+=`<div class="slot" id="fixSlot">⬇ ${tr(UI.dropHere)}</div>`;
+   else { h+=`<div class="step fixed"><span class="sn">✓</span><span class="sx">${OPT(q.opts[q.a])}</span></div>`; if(k<q.steps.length-1) h+=`<div class="redo">${tr(UI.redo)}</div>`; } }
+ });
+ h+='</div>';
+ if(r.ph===1) h+='<div class="opts">'+q.perm.map((j,n)=>`<div class="opt ${r.badOpts.includes(j)?'no':''}" data-j="${j}" style="--oc:${OC[n%8]}">${OPT(q.opts[j])}</div>`).join('')+'</div>';
+ if(r.ph===2) h+=`<div class="why"><b>💡 ${tr(UI.why)}</b><div>${T(q.why)}</div></div>`;
+ h+=`<div class="navrow"><button class="nbtn" id="prevQ" ${FS.i===0?'disabled':''}>◀ ${tr(UI.prev)}</button><button class="nbtn main ${r.ph===2?'go':''}" id="nextQ" ${FS.i===FIX.length-1?'disabled':''}>${tr(UI.next)} ▶</button></div></div>`;
+ main().innerHTML=h;
+ const lgd=$('.legend2'); if(lgd) lgd.ontoggle=()=>{FS.legend=lgd.open;};
+ $('#gridBtn').onclick=()=>{ FS.grid=!FS.grid; SFX.tap(); renderFix(); };
+ $$('.gb').forEach(b=>b.onclick=()=>{ FS.i=+b.dataset.k; SFX.tap(); renderFix(); });
+ $('#prevQ').onclick=()=>{ if(FS.i>0){FS.i--; SFX.swoosh(); renderFix(); scrollToCard();} };
+ $('#nextQ').onclick=()=>{ if(FS.i<FIX.length-1){FS.i++; SFX.swoosh(); renderFix(); scrollToCard();} };
+ if(r.ph===0) $$('.steps .step').forEach(el=>el.onclick=()=>{ const k=+el.dataset.k; if(r.okSteps.includes(k)) return;
+  if(k===q.w){ r.ph=1; SFX.found(); toast(tr(UI.found),'ng'); save(); renderFix(); }
+  else { r.wt++; r.okSteps.push(k); SFX.bad(); toast(tr(UI.stepOK)); save(); renderFix(); shakeEl($(`.step[data-k="${k}"]`)); } });
+ if(r.ph===1) $$('.opt').forEach(el=>{ const j=+el.dataset.j; if(r.badOpts.includes(j)) return;
+  draggable(el,{target:'#fixSlot',drop:()=>chooseFix(j,el),tap:()=>chooseFix(j,el)}); });
+}
+function legendHTML(){ return `<details class="legend2" ${FS.legend?'open':''}><summary>${tr(UI.legendT)}</summary><div class="lg"><div>${M('{~1{12|2}~2{a}}/{~1{18|3}~2{a}}')} ${M('={2}/{3}')}</div><ul><li>${tr(UI.legend1)}</li><li>${tr(UI.legend2)}</li><li>${tr(UI.legend3)}</li></ul></div></details>`; }
+function scrollToCard(){ const c=$('.qcard'); if(c){ const y=c.getBoundingClientRect().top+scrollY-70; if(y<scrollY) scrollTo({top:y,behavior:'smooth'}); } }
+function chooseFix(j,el){ const q=FIX[FS.i], r=FS.rec[FS.i];
+ if(j===q.a){ const [x,y]=centerOf($('#fixSlot')); r.ph=2; r.s=(r.wt===0?1:0)+(r.ot===0?1:0); SFX.drop(); setTimeout(()=>SFX.ok(),80); confetti(x,y,r.s===2?50:28); toast(tr(UI.correct),'ok'); save(); render(); }
+ else { r.ot++; r.badOpts.push(j); SFX.bad(); toast(tr(UI.notQuite)); save(); shakeEl(el); shakeEl($('#fixSlot')); setTimeout(renderFix,450); }
+}
+
+// ---------- PART 2: TEST ----------
+const TYC={mcq:'#f15bb5',num:'#ff9f1c',cancel:'#8338ec',build:'#2ec4b6'};
+function renderTest(){
+ const q=TEST[TS.i], r=TS.rec[TS.i];
+ const nDone=TS.rec.filter(x=>x.done).length, nOk=TS.rec.filter(x=>x.ok).length;
+ let h=`<div class="segs">`+TEST.map((_,k)=>{const rr=TS.rec[k];return `<button class="seg ${rr.done?(rr.ok?'ok':'ng'):''} ${k===TS.i?'cur':''}" data-k="${k}">${k+1}</button>`}).join('')+'</div>';
+ if(nDone===TEST.length) h+=`<div class="card summary"><div>${tr(UI.score)}</div><div class="big">${nOk} / ${TEST.length}</div><div style="font-size:2rem">${nOk>=TEST.length*.9?'🏆🌟🎉':nOk>=TEST.length*.7?'🌟👍':nOk>=TEST.length*.5?'💪':'📚'}</div><button class="nbtn main" id="restartT" style="margin-top:10px">🔄 ${tr(UI.restart)}</button></div>`;
+ h+=`<div class="card qcard" style="--tc:${TYC[q.ty]}"><div class="qhead"><span class="qno">${LANG==='zh'?`第 ${TS.i+1} 題`:`Q${TS.i+1}`} / ${TEST.length}</span><span class="tybadge" style="background:${TYC[q.ty]}">${tr(UI[q.ty])}</span><span class="pill" style="margin-left:auto">✅ ${nOk}</span></div>`;
+ if(q.ty==='cancel') h+=`<div class="task">${tr(UI.simp)}：<span class="big">${M(q.q)}</span></div>`;
+ else h+=`<div class="task">${T(q.q)}</div>`;
+ h+=({mcq:bodyMCQ,num:bodyNum,cancel:bodyCancel,build:bodyBuild})[q.ty](q,r);
+ if(r.done){ let ans=''; if(!r.ok){ if(q.ty==='mcq') ans=OPT(q.o[q.a]); else if(q.ty==='num') ans=fmtNum(q.ans); else if(q.ty==='cancel') ans=M(q.res); else ans=M(q.tpl,i=>M(q.ans[0][i])); }
+  h+=`<div class="res ${r.ok?'ok':'ng'}"><b>${tr(r.ok?UI.right:UI.wrongA)}</b>${!r.ok&&ans?` ${tr(UI.answerIs)} ${ans}`:''}<div>💡 ${T(q.ex)}</div></div>`; }
+ h+=`<div class="navrow"><button class="nbtn" id="prevT" ${TS.i===0?'disabled':''}>◀ ${tr(UI.prev)}</button><button class="nbtn main ${r.done?'go':''}" id="nextT" ${TS.i===TEST.length-1?'disabled':''}>${tr(UI.next)} ▶</button></div></div>`;
+ main().innerHTML=h;
+ $$('.seg').forEach(b=>b.onclick=()=>{ TS.i=+b.dataset.k; SFX.tap(); renderTest(); });
+ $('#prevT').onclick=()=>{ if(TS.i>0){TS.i--; SFX.swoosh(); renderTest(); scrollToCard();} };
+ $('#nextT').onclick=()=>{ if(TS.i<TEST.length-1){TS.i++; SFX.swoosh(); renderTest(); scrollToCard();} };
+ if($('#restartT')) $('#restartT').onclick=()=>{ TS.rec=TEST.map(freshTest); TS.i=0; save(); SFX.swoosh(); render(); };
+ ({mcq:wireMCQ,num:wireNum,cancel:wireCancel,build:wireBuild})[q.ty](q,r);
+}
+const fmtNum=v=>Number.isInteger(v)?String(v).replace('-','−'):String(v).replace('-','−');
+function finishTest(r,ok,el){ r.done=true; r.ok=ok; save(); if(ok){ const [x,y]=centerOf(el); SFX.ok(); confetti(x,y,30); } else SFX.bad();
+ if(TS.rec.every(x=>x.done)) setTimeout(()=>{ SFX.win(); confetti(null,innerHeight/3,90); },500); render(); }
+// MCQ
+function bodyMCQ(q,r){ const L='ABCD'; return '<div class="mcqs">'+q.perm.map((j,n)=>{ let c=''; if(r.done){ if(j===q.a) c='right'; else if(j===r.pick) c='wrong'; } return `<button class="mcq ${c}" data-j="${j}" style="--oc:${OC[n]}" ${r.done?'disabled':''}><span class="lt">${L[n]}</span>${OPT(q.o[j])}</button>`; }).join('')+'</div>'; }
+function wireMCQ(q,r){ if(r.done) return; $$('.mcq').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j; r.pick=j; finishTest(r,j===q.a,b); }); }
+// NUM
+function bodyNum(q,r){ return r.done?`<div class="kpd" style="max-width:340px;margin:10px auto">${(r.val||'').replace(/-/g,'−')||'&nbsp;'}</div>`:keypadHTML(r.val); }
+function wireNum(q,r){ if(r.done) return; wireKeypad(()=>r.val,v=>r.val=v,v=>{ const x=numVal(v); if(isNaN(x)){ SFX.bad(); shakeEl($('.kp')); return; }
+ if(near(x,q.ans)) finishTest(r,true,$('.kp')); else { r.tries++; if(r.tries>=2) finishTest(r,false); else { SFX.bad(); toast(tr(UI.tryAgain),'ng'); shakeEl($('.kp')); r.val=''; $('#kpd').innerHTML='&nbsp;'; save(); } } }); }
+// CANCEL
+const atoms=c=>c.sp?c.sp.flatMap(z=>atoms(norm(z))):[c.t];
+function commonLeft(r){ const a=r.top.filter(c=>!c.x).flatMap(atoms).filter(t=>t!=='-1'), b=r.bot.filter(c=>!c.x).flatMap(atoms).filter(t=>t!=='-1'); const bb=b.slice(); for(const t of a){ const k=bb.indexOf(t); if(k>=0) return true; } return false; }
+function chipHTML(c,row,k,r,ci){ const sel=r.sel&&r.sel.row===row&&r.sel.k===k; const pc=c.x?' p'+(((+c.x||1)-1)%5+1):''; return `<div class="chip ${c.x?'x':''}${pc} ${sel?'sel':''}" data-row="${row}" data-k="${k}" style="--cc:${CC[ci%8]}">${M(c.t)}${c.sp&&!c.x&&!r.done?`<button class="split" data-row="${row}" data-k="${k}">${c.ic||'✂️'}</button>`:''}</div>`; }
+function bodyCancel(q,r){ let h=`<div class="chint">${tr(UI.cancelHint)}</div><div class="cbox"><div class="crow">`+r.top.map((c,k)=>chipHTML(c,'top',k,r,k)).join('')+`</div><div class="cbar"></div><div class="crow">`+r.bot.map((c,k)=>chipHTML(c,'bot',k,r,k+3)).join('')+'</div></div>';
+ if(r.pid||r.top.some(c=>c.x)){ const sd=arr=>arr.map(c=>c.x?`~${((+c.x||1)-1)%5+1}{${c.t}}`:c.t).join('*'); h+=`<div class="task proc">${tr(UI.process)} ${M(q.q)} ${M('= {'+sd(r.top)+'}/{'+sd(r.bot)+'}'+(r.done?' = '+q.res:''))}</div>`; }
+ if(r.done) h+=`<div class="task" style="text-align:center;margin-top:6px">✨ ${tr(UI.simplified)}</div>`; return h; }
+function wireCancel(q,r){ if(r.done) return;
+ $$('.split').forEach(b=>{ b.addEventListener('pointerdown',e=>e.stopPropagation()); b.onclick=e=>{ e.stopPropagation(); const arr=r[b.dataset.row], k=+b.dataset.k, c=arr[k]; arr.splice(k,1,...c.sp.map(norm)); r.sel=null; SFX.split(); save(); renderTest(); }; });
+ $$('.chip').forEach(el=>{ const row=el.dataset.row,k=+el.dataset.k; if(r[row][k].x) return;
+  draggable(el,{target:'.chip',drop:t=>tryCancel(q,r,row,k,t.dataset.row,+t.dataset.k,el),
+   tap:()=>{ if(r.sel&&r.sel.row!==row) tryCancel(q,r,r.sel.row,r.sel.k,row,k,el); else { r.sel=(r.sel&&r.sel.k===k&&r.sel.row===row)?null:{row,k}; SFX.tap(); renderTest(); } }}); }); }
+function tryCancel(q,r,ra,ka,rb,kb,el){ r.sel=null;
+ if(ra===rb){ SFX.bad(); toast(tr(UI.sameRow)); renderTest(); return; }
+ const A=r[ra][ka],B=r[rb][kb]; if(!A||!B||A.x||B.x){ renderTest(); return; }
+ if(A.t===B.t){ r.pid=(r.pid||0)+1; A.x=r.pid; B.x=r.pid; SFX.cancel(); if(!commonLeft(r)){ r.done=true; r.ok=r.mist<=1; save(); const [x,y]=centerOf($('.cbox')); setTimeout(()=>{SFX.win(); confetti(x,y,50);},250); if(TS.rec.every(z=>z.done)) setTimeout(()=>confetti(null,innerHeight/3,90),700); render(); return; } save(); renderTest(); }
+ else { r.mist++; SFX.bad(); const ov=atoms(A).some(t=>t!=='-1'&&atoms(B).includes(t)); toast(tr(ov?UI.trySplit:UI.notSame),'ng'); save(); renderTest(); }
+}
+// BUILD
+function bodyBuild(q,r){ const used=new Set(r.slots.filter(v=>v!=null));
+ let h=`<div class="chint">${tr(UI.buildHint)}</div><div class="btpl">${M(q.tpl,i=>{ const v=r.slots[i]; const mk=r.marks?(r.marks[i]?'good':'bad'):''; return `<span class="bslot ${v!=null?'filled':''} ${mk}" data-s="${i}">${v!=null?M(q.tiles[v]):'?'}</span>`; })}</div>`;
+ if(!r.done) h+='<div class="bank">'+q.tperm.map((j,n)=>`<div class="tile ${used.has(j)?'used':''} ${r.sel===j?'sel':''}" data-j="${j}" style="--oc:${OC[n%8]}">${M(q.tiles[j])}</div>`).join('')+`</div><div class="brow"><button class="nbtn" id="bReset">↺ ${tr(UI.reset)}</button><button class="nbtn main" id="bCheck">✔ ${tr(UI.check)}</button></div>`;
+ return h; }
+function wireBuild(q,r){ if(r.done) return;
+ const place=(j,s)=>{ const old=r.slots.indexOf(j); if(old>=0) r.slots[old]=null; r.slots[s]=j; r.sel=null; r.marks=null; SFX.drop(); save(); renderTest(); };
+ $$('.tile').forEach(el=>{ const j=+el.dataset.j; if(el.classList.contains('used')) return;
+  draggable(el,{target:'.bslot',drop:t=>place(j,+t.dataset.s),tap:()=>{ r.sel=r.sel===j?null:j; SFX.tap(); renderTest(); }}); });
+ $$('.bslot').forEach(el=>el.onclick=()=>{ const s=+el.dataset.s; if(r.sel!=null) place(r.sel,s); else if(r.slots[s]!=null){ r.slots[s]=null; r.marks=null; SFX.tap(); save(); renderTest(); } });
+ $('#bReset').onclick=()=>{ r.slots=r.slots.map(()=>null); r.marks=null; r.sel=null; SFX.swoosh(); renderTest(); };
+ $('#bCheck').onclick=()=>{ if(r.slots.some(v=>v==null)){ SFX.bad(); shakeEl($('.btpl')); return; }
+  const got=r.slots.map(j=>q.tiles[j]); const okAns=q.ans.find(a=>a.every((t,i)=>t===got[i]));
+  if(okAns){ r.marks=got.map(()=>true); finishTest(r,r.tries<2,$('.btpl')); }
+  else { r.tries++; const best=q.ans[0]; r.marks=got.map((t,i)=>q.ans.some(a=>a[i]===t)); if(r.tries>=3){ finishTest(r,false); } else { SFX.bad(); toast(tr(UI.tryAgain),'ng'); save(); renderTest(); shakeEl($('.btpl')); } } };
+}
+
+// ---------- PART 3: CHANGE OF SUBJECT ----------
+function renderSubj(){
+ const modes=[['lab',UI.lab,'#ff7b00'],['flow',UI.flow,'#f15bb5'],['sort',UI.sort,'#2ec4b6']];
+ let h='<div class="subtabs">'+modes.map(([k,l,c])=>`<button class="stab ${SB.mode===k?'on':''}" style="--c:${c}" data-m="${k}">${tr(l)}</button>`).join('')+'</div>';
+ main().innerHTML=h+'<div id="sbody"></div>';
+ $$('.stab').forEach(b=>b.onclick=()=>{ SB.mode=b.dataset.m; SFX.swoosh(); renderSubj(); });
+ ({lab:renderLab,flow:renderFlow,sort:renderSort})[SB.mode]();
+}
+function pchips(list,cur,recs,key){ return '<div class="pchips">'+list.map((_,k)=>`<button class="pc ${recs[k].done?'done':''} ${k===cur?'cur':''}" data-${key}="${k}">${k+1}</button>`).join('')+'</div>'; }
+function eqHTML(s){ const k=s.indexOf('='); return [s.slice(0,k).trim(),s.slice(k+1).trim()]; }
+// LAB
+function renderLab(){
+ const p=LAB[SB.li], r=SB.lab[SB.li], V={'$V$':'$'+p.v+'$'};
+ let h=pchips(LAB,SB.li,SB.lab,'p');
+ h+=`<div class="card qcard t3"><div class="goal">${T(UI.goal,V)}：${M(p.st[0])}</div>`;
+ if(r.k>0) h+='<div class="hist">'+p.st.slice(0,r.k).map((s,k)=>{ const op=p.ops.find(o=>o[0]===p.seq[k]); return `<div class="hrow">${M(s)}<span class="hop">${typeof op[1]==='string'?tr(UI.both)+' '+M(op[1]):T(op[1])} ⬇</span></div>`; }).join('')+'</div>';
+ const [L,R]=eqHTML(p.st[r.k]);
+ h+=`<div class="balance" id="bal"><div class="beam"><div class="pan L">${M(L)}</div><div class="eqs">=</div><div class="pan R">${M(R)}</div></div><div class="fulcrum"></div></div>`;
+ if(!r.done){ h+=`<div class="chint">${tr(UI.labHint)}</div><div class="ops">`+p.perm.map((j,n)=>{ const [id,lab]=p.ops[j]; return `<div class="opc" data-id="${id}" style="--oc:${OC[n%8]}">${typeof lab==='string'?M(lab)+`<small>${tr(UI.both)}</small>`:`<span class="txt">${T(lab)}</span>`}</div>`; }).join('')+'</div>'; }
+ else { h+=`<div class="res ok"><b>${T(UI.labDone,V)}</b> ${M(p.st[p.st.length-1])}</div>`;
+  h+=`<div class="task" style="margin-top:14px">${tr(UI.subQ)}${T(p.sub)}</div>`;
+  if(r.subDone) h+=`<div class="res ok"><b>${tr(UI.right)}</b> ${M(p.v+' = '+p.ans)}</div>`;
+  else h+=keypadHTML(r.val); }
+ h+=`<div class="navrow"><button class="nbtn" id="labReset">↺ ${tr(UI.reset)}</button><button class="nbtn main ${r.done&&r.subDone?'go':''}" id="labNext" ${SB.li===LAB.length-1?'disabled':''}>${tr(UI.nextP)}</button></div></div>`;
+ $('#sbody').innerHTML=h;
+ $$('.pc').forEach(b=>b.onclick=()=>{ SB.li=+b.dataset.p; SFX.tap(); renderLab(); });
+ $('#labReset').onclick=()=>{ SB.lab[SB.li]={k:0,mist:0,done:false,subDone:false,subTries:0,val:''}; SFX.swoosh(); save(); render(); };
+ $('#labNext').onclick=()=>{ if(SB.li<LAB.length-1){ SB.li++; SFX.swoosh(); renderLab(); } };
+ if(!r.done) $$('.opc').forEach(el=>draggable(el,{target:'#bal',drop:()=>applyOp(p,r,el.dataset.id,el),tap:()=>applyOp(p,r,el.dataset.id,el)}));
+ else if(!r.subDone) wireKeypad(()=>r.val,v=>r.val=v,v=>{ const x=numVal(v); if(near(x,p.ans)){ r.subDone=true; SFX.ok(); confetti(...centerOf($('.kp')),40); save(); render(); } else { r.subTries++; SFX.bad(); toast(tr(UI.tryAgain)+(r.subTries>=2?' '+tr(UI.answerIs)+fmtNum(p.ans):''),'ng'); shakeEl($('.kp')); r.val=''; $('#kpd').innerHTML='&nbsp;'; } });
+}
+let busy=false;
+function applyOp(p,r,id,el){ if(busy) return; const bal=$('#bal');
+ if(id===p.seq[r.k]){ busy=true; SFX.drop(); const op=p.ops.find(o=>o[0]===id)[1];
+  if(id==='sw'){ bal.querySelector('.beam').style.transform='rotateY(180deg)'; }
+  else if(typeof op==='string') bal.querySelectorAll('.pan').forEach(pn=>pn.insertAdjacentHTML('beforeend',`<span class="opfly">${M(op)}</span>`));
+  else bal.querySelectorAll('.pan').forEach(pn=>pn.insertAdjacentHTML('beforeend',`<span class="opfly">✨</span>`));
+  setTimeout(()=>{ busy=false; r.k++; SFX.ok(); if(r.k===p.seq.length){ r.done=true; setTimeout(()=>{SFX.win(); confetti(null,innerHeight/3,70);},200); } save(); render(); const b=$('#bal'); if(b){ b.classList.add('yay'); } },750); }
+ else { r.mist++; SFX.bad(); bal.classList.remove('wob'); void bal.offsetWidth; bal.classList.add('wob'); shakeEl(el); toast(T(UI.labWrong,{'$V$':'$'+p.v+'$'}),'ng'); }
+}
+// FLOW
+function renderFlow(){
+ const p=FLOW[SB.fi], r=SB.flow[SB.fi], V={'$V$':'$'+p.v+'$','$O$':'$'+p.out+'$'}, used=new Set(r.slots.filter(v=>v!=null));
+ let h=pchips(FLOW,SB.fi,SB.flow,'p');
+ h+=`<div class="card qcard" style="--tc:#f15bb5"><div class="goal">${T(UI.goal,V)}：${M(p.f)}</div><div class="chint">${T(UI.flowHint,V)}</div>`;
+ h+=`<div class="flabel">➡️ ${tr(UI.fwd)}</div><div class="flow"><div class="fbub" style="background:#3a86ff">${M(p.v)}</div>`+p.fwd.map(o=>`<span class="farr">→</span><div class="fbox">${M(o)}</div>`).join('')+`<span class="farr">→</span><div class="fbub" style="background:#ff5c8a">${M(p.out)}</div></div>`;
+ h+=`<div class="flabel">⬅️ ${tr(UI.rev)}</div><div class="flow"><div class="fbub" style="background:#ff5c8a">${M(p.out)}</div>`+r.slots.map((v,i)=>{ const mk=r.marks?(r.marks[i]?'good':'bad'):''; return `<span class="farr">→</span><div class="fslot ${v!=null?'filled':''} ${mk}" data-s="${i}">${v!=null?M(p.tiles[v]):'?'}</div>`; }).join('')+`<span class="farr">→</span><div class="fbub" style="background:#3a86ff">${M(p.v)}</div></div>`;
+ if(!r.done) h+='<div class="bank">'+p.perm.map((j,n)=>`<div class="tile ${used.has(j)?'used':''} ${r.sel===j?'sel':''}" data-j="${j}" style="--oc:${OC[n%8]}">${M(p.tiles[j])}</div>`).join('')+`</div><div class="brow"><button class="nbtn" id="fReset">↺ ${tr(UI.reset)}</button><button class="nbtn main" id="fCheck">✔ ${tr(UI.check)}</button></div>`;
+ else h+=`<div class="res ok" style="text-align:center;font-size:1.4rem"><b>${tr(UI.right)}</b> ${M(p.res)}</div>`;
+ h+=`<div class="navrow"><span></span><button class="nbtn main ${r.done?'go':''}" id="fNext" ${SB.fi===FLOW.length-1?'disabled':''}>${tr(UI.nextP)}</button></div></div>`;
+ $('#sbody').innerHTML=h;
+ $$('.pc').forEach(b=>b.onclick=()=>{ SB.fi=+b.dataset.p; SFX.tap(); renderFlow(); });
+ $('#fNext').onclick=()=>{ if(SB.fi<FLOW.length-1){ SB.fi++; SFX.swoosh(); renderFlow(); } };
+ if(r.done) return;
+ const place=(j,s)=>{ const o=r.slots.indexOf(j); if(o>=0) r.slots[o]=null; r.slots[s]=j; r.sel=null; r.marks=null; SFX.drop(); save(); renderFlow(); };
+ $$('.tile').forEach(el=>{ const j=+el.dataset.j; if(el.classList.contains('used')) return; draggable(el,{target:'.fslot',drop:t=>place(j,+t.dataset.s),tap:()=>{ r.sel=r.sel===j?null:j; SFX.tap(); renderFlow(); }}); });
+ $$('.fslot').forEach(el=>el.onclick=()=>{ const s=+el.dataset.s; if(r.sel!=null) place(r.sel,s); else if(r.slots[s]!=null){ r.slots[s]=null; r.marks=null; SFX.tap(); renderFlow(); } });
+ $('#fReset').onclick=()=>{ r.slots=r.slots.map(()=>null); r.marks=null; SFX.swoosh(); renderFlow(); };
+ $('#fCheck').onclick=()=>{ if(r.slots.some(v=>v==null)){ SFX.bad(); shakeEl($('.bank')); return; }
+  const got=r.slots.map(j=>p.tiles[j]); r.marks=got.map((t,i)=>t===p.rev[i]);
+  if(r.marks.every(Boolean)){ r.done=true; SFX.ok(); setTimeout(()=>SFX.win(),300); confetti(null,innerHeight/2,60); save(); render(); }
+  else { r.tries++; SFX.bad(); const hint=got.every(t=>p.rev.includes(t))?(LANG==='zh'?'運算對了，但次序要倒轉！':'Right operations – but reverse the ORDER!'):tr(UI.tryAgain); toast(hint,'ng'); save(); renderFlow(); } };
+}
+// SORT
+function renderSort(){
+ const p=SORT[SB.si], r=SB.sort[SB.si];
+ let h=pchips(SORT,SB.si,SB.sort,'p');
+ h+=`<div class="card qcard" style="--tc:#2ec4b6"><div class="goal">${T(UI.goal,{'$V$':'$'+p.v+'$'})}</div><div class="chint">${tr(UI.sortHint)}</div>`;
+ h+=`<div class="sfixed">📌 ${tr(UI.given)}：${M(p.f)}</div><div class="slist" id="slist">`+r.order.map((j,n)=>{ const mk=r.marks?(r.marks[n]?'good':'bad'):''; return `<div class="sitem ${mk}" data-j="${j}" style="--oc:${OC[j%8]}"><span class="grip">☰</span>${M(p.steps[j])}</div>`; }).join('')+'</div>';
+ if(!r.done) h+=`<div class="brow"><button class="nbtn main" id="sCheck">✔ ${tr(UI.check)}</button></div>`;
+ else h+=`<div class="res ok" style="text-align:center"><b>${tr(UI.right)}</b> ${M(p.steps[p.steps.length-1])}</div>`;
+ h+=`<div class="navrow"><span></span><button class="nbtn main ${r.done?'go':''}" id="sNext" ${SB.si===SORT.length-1?'disabled':''}>${tr(UI.nextP)}</button></div></div>`;
+ $('#sbody').innerHTML=h;
+ $$('.pc').forEach(b=>b.onclick=()=>{ SB.si=+b.dataset.p; SFX.tap(); renderSort(); });
+ $('#sNext').onclick=()=>{ if(SB.si<SORT.length-1){ SB.si++; SFX.swoosh(); renderSort(); } };
+ if(r.done) return;
+ const list=$('#slist');
+ $$('.sitem').forEach(el=>draggable(el,{
+  move:e=>{ const items=[...list.children].filter(c=>c!==el); let before=null; for(const it of items){ const b=it.getBoundingClientRect(); if(e.clientY<b.top+b.height/2){ before=it; break; } } const cur=el.nextSibling; if(before!==cur && before!==el){ if(before) list.insertBefore(el,before); else list.appendChild(el); SFX.tap(); } },
+  end:()=>{ r.order=[...list.children].map(c=>+c.dataset.j); r.marks=null; SFX.drop(); save(); renderSort(); },
+  tap:()=>{} }));
+ $('#sCheck').onclick=()=>{ r.marks=r.order.map((j,n)=>j===n); if(r.marks.every(Boolean)){ r.done=true; SFX.ok(); setTimeout(()=>SFX.win(),300); confetti(null,innerHeight/2,60); save(); render(); } else { r.tries++; SFX.bad(); toast(tr(UI.tryAgain),'ng'); save(); renderSort(); } };
+}
+
+// ================== INIT ==================
+load();
+$('#langBtn').onclick=()=>{ LANG=LANG==='zh'?'en':'zh'; SFX.swoosh(); save(); render(); };
+$('#sfxBtn').onclick=()=>{ SFXON=!SFXON; ac(); SFX.tap(); render(); };
+$('#musBtn').onclick=()=>{ setMusic(!MUSON); render(); };
+(function floaters(){ const sy=['x','y','÷','×','½','a²','=','+','√','π','(  )','−']; for(let i=0;i<12;i++){ const d=document.createElement('div'); d.className='floaty'; d.textContent=sy[i]; d.style.left=(Math.random()*95)+'vw'; d.style.top=(Math.random()*95)+'vh'; d.style.color=CC[i%8]; d.style.animationDelay=(-Math.random()*18)+'s'; d.style.animationDuration=(14+Math.random()*10)+'s'; document.body.appendChild(d); } })();
+render();
+
+</script>
+</body>
+</html>
